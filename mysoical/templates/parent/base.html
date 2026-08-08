@@ -1,0 +1,56 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>social | {% block title %}{% endblock %}</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content=""/>
+    <meta name="keywords" content=""/>
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/fav.png' %}">
+    <link rel="stylesheet" href="{% static 'css/main.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/color.css' %}">
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="stylesheet" href="{% static 'css/responsive-header.css' %}">
+    <link rel="stylesheet" href="{% static 'css/RTL.css' %}">
+    <link rel="stylesheet" href="{% static 'css/strip.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="httsp://unpkg.com/swiper@7/swiper-bundle.min.css"/>
+
+    {% block head %}{% endblock %}
+</head>
+<body>
+    {% include "partials/header.html" %}
+    {% include "partials/nav.html" %}
+    {% block top %}{% endblock %}
+    <div class="gap gray-bg">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="row merged20" id="page-contents">  <!-- flex-row-reverse را حذف کردم -->
+                        <div class="col-lg-3">  <!-- میانبرها - در RTL سمت راست صفحه -->
+                            {% include "partials/shortcuts.html" %}
+                        </div>
+                        <div class="col-lg-6 middle-content" style="min-height: 80vh;">  <!-- یا در CSS: .middle-content { min-height: 80vh; } -->
+                            {% block content %}{% endblock %}
+                        </div>
+                        <div class="col-lg-3">  <!-- لیست دوستان - در RTL سمت چپ صفحه -->
+                            {% include "partials/friend-list.html" %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% include "partials/footer.html" %}
+    <script src="{% static 'js/main.min.js' %}"></script>
+    <script src="{% static 'js/script.js' %}"></script>
+    <script src="{% static 'js/map-init.js' %}"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="{% static 'js/handler.js' %}"></script>
+</body>
+</html>

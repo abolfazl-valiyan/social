@@ -1,0 +1,82 @@
+{#{% extends "parent/base_account.html" %}#}
+{#{% block title %}register done{% endblock %}#}
+{#{% block content %}#}
+{#    <h1> عزیز{{ user  }}</h1>#}
+{#    <p>ثبت نام شما با موفقیت انجام شد</p>#}
+{#    <a href="{% url 'accounts:login' %}">ورود به وبسایت</a>#}
+{#{% endblock %}#}
+{##}
+{% extends "parent/base_account.html" %}
+{% load static %}
+
+{% block head %}
+    <style>
+        /* اطمینان از نمایش درست محتوا در سمت راست */
+        .log-reg-area.success {
+            display: block !important;
+        }
+        .log-reg-area.sign,
+        .log-reg-area.reg {
+            display: none !important;
+        }
+
+        /* استایل پیام موفقیت – هماهنگ با قالب Winku */
+        .success-message {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .success-message i {
+            font-size: 80px;
+            color: #4CAF50; /* سبز موفقیت */
+            margin-bottom: 20px;
+        }
+        .success-message h2 {
+            font-size: 28px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .success-message p {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .success-message .mtr-btn {
+            padding: 12px 30px;
+            font-size: 16px;
+        }
+    </style>
+{% endblock %}
+
+{% block title %}ثبت نام موفق{% endblock %}
+
+{% block content %}
+    <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <div class="login-reg-bg">
+            <div class="log-reg-area success">
+                <div class="success-message">
+                    <!-- آیکون موفقیت (از Font Awesome که قبلاً لود شده) -->
+                    <i class="fa fa-check-circle"></i>
+
+                    <h2 class="log-title">ثبت نام موفق!</h2>
+
+                    <p>
+                        کاربر عزیز
+                        {% if user.get_full_name %}
+                            {{ user.get_full_name }}
+                        {% else %}
+                            {{ user.username }}
+                        {% endif %}
+                        ،<br>
+                        ثبت نام شما با موفقیت انجام شد.
+                    </p>
+
+                    <a href="{% url 'accounts:login' %}">
+                        <button class="mtr-btn signup" type="button">
+                            <span>ورود به وبسایت</span>
+                        </button>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

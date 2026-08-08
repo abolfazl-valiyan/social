@@ -1,0 +1,31 @@
+{% extends "parent/base.html" %}
+{% load static %}
+{% block title %}خروج از حساب{% endblock %}
+
+{% block content %}
+    <div class="central-meta" style="text-align: center; padding: 50px 30px;">
+
+        <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 25px; box-shadow: 0 8px 20px rgba(102,126,234,0.3);">
+            <i class="fa fa-sign-out" style="font-size: 32px; color: white;"></i>
+        </div>
+
+        <h4 style="margin: 0 0 10px 0; font-size: 22px; font-weight: bold; color: #333;">
+            با موفقیت خارج شدید
+        </h4>
+
+        <p style="color: #888; font-size: 14px; margin-bottom: 30px;">
+            می‌توانید دوباره وارد حساب کاربری خود شوید.
+        </p>
+
+        <div style="display: flex; gap: 12px; justify-content: center; margin-top: 10px;">
+
+            <a href="{% url 'accounts:login' %}" class="mtr-btn"
+               style="display: inline-block; padding: 10px 24px; text-decoration: none; min-width: 140px;">
+                <span style="color: #fff;">ورود دوباره</span>
+            </a>
+
+
+        </div>
+
+    </div>
+{% endblock %}

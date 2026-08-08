@@ -1,0 +1,344 @@
+{#{% extends 'parent/base_blog.html' %}#}
+{#{% load static %}#}
+{#{% block content %}#}
+{##}
+{##}
+{##}
+{#    <!--<div class="se-pre-con"></div>-->#}
+{#    <div class="theme-layout">#}
+{##}
+{##}
+{#        <section>#}
+{#            <div class="gap gray-bg">#}
+{#                <div class="container">#}
+{#                    <div class="row" id="page-contents">#}
+{#                        <div class="col-lg-12">#}
+{#                            <div class="blog-sec">#}
+{#                                <div class="post-filter-sec">#}
+{#                                    <form method="post" class="filter-form">#}
+{#                                        <input type="post" placeholder="جستجوی پست">#}
+{#                                        <button><i class="ti-search"></i></button>#}
+{#                                    </form>#}
+{#                                    <div class="purify">#}
+{#                                        <span> فیلتر بر اساس </span>#}
+{#                                        <select>#}
+{#                                            <option> همه دسته ها</option>#}
+{#                                            <option> موارد دلخواه</option>#}
+{#                                            <option>لایک ها</option>#}
+{#                                        </select>#}
+{#                                        <select>#}
+{#                                            <option> صعودی الف-ی</option>#}
+{#                                            <option> نزولی ی-الف</option>#}
+{#                                            <option>نزولی (تاریخ)</option>#}
+{#                                            <option>صعودی (تاریخ)</option>#}
+{#                                        </select>#}
+{#                                        <a href="#" title="">جدا کردن</a>#}
+{#                                    </div>#}
+{#                                </div>#}
+{#                                <div class="l-post">#}
+{#                                    <figure>#}
+{#                                        <img src="images/resources/bloglist-1.jpg" alt="">#}
+{#                                        <ul class="blg-socials">#}
+{#                                            <li><a href="#" title="" class="facebook"><i class="fa fa-facebook"></i></a>#}
+{#                                            </li>#}
+{#                                            <li><a href="#" title="" class="twitter"><i class="fa fa-twitter"></i></a>#}
+{#                                            </li>#}
+{#                                            <li><a href="#" title="" class="pinterest"><i#}
+{#                                                    class="fa fa-pinterest"></i></a></li>#}
+{#                                        </ul>#}
+{#                                    </figure>#}
+{#                                    <div class="l-post-meta">#}
+{#                                        <h4><a href="#" title="">هشت باور غلط درباره‌ی سلامت روان و حقایقی که باید#}
+{#                                            بدانید</a></h4>#}
+{#                                        <div class="l-post-ranking">#}
+{#                                            <a class="admin" href="#" title="">ادمین</a>#}
+{#                                            <a class="pdate" href="#" title="">23-04-99</a>#}
+{#                                            <a class="time-post" href="#" title=""> -12 ساعت قبل </a>#}
+{#                                        </div>#}
+{#                                        <p>#}
+{#                                            با تقویت چیدمان فیزیکی بیمارستانها و مراکز درمانی می توان ایمنی را افزایش#}
+{#                                            داد . . .#}
+{#                                        </p>#}
+{#                                        <div class="g-post-ranking">#}
+{#                                            <a class="likes" href="#" title=""><i class="fa fa-heart-o"></i>10 لایک</a>#}
+{#                                            <a class="coments" href="#" title=""><i class="fa fa-comment-o"></i> 5 نظر#}
+{#                                            </a>#}
+{#                                        </div>#}
+{##}
+{##}
+{#                                        <a href="#" title="" class="read">بیشتر بخون </a>#}
+{#                                    </div>#}
+{#                                </div>#}
+{#                                <div class="l-post">#}
+{#                                    <figure>#}
+{#                                        <img src="images/resources/bloglist-2.jpg" alt="">#}
+{#                                        <ul class="blg-socials">#}
+{#                                            <li><a href="#" title="" class="facebook"><i class="fa fa-facebook"></i></a>#}
+{#                                            </li>#}
+{#                                            <li><a href="#" title="" class="twitter"><i class="fa fa-twitter"></i></a>#}
+{#                                            </li>#}
+{#                                            <li><a href="#" title="" class="pinterest"><i#}
+{#                                                    class="fa fa-pinterest"></i></a></li>#}
+{#                                        </ul>#}
+{#                                    </figure>#}
+{#                                    <div class="l-post-meta">#}
+{#                                        <h4><a href="#" title="">هشت باور غلط درباره‌ی سلامت روان و حقایقی که باید#}
+{#                                            بدانید</a></h4>#}
+{#                                        <div class="l-post-ranking">#}
+{#                                            <a class="admin" href="#" title="">ادمین</a>#}
+{#                                            <a class="pdate" href="#" title="">23-04-99</a>#}
+{#                                            <a class="time-post" href="#" title=""> -12 ساعت قبل </a>#}
+{#                                        </div>#}
+{#                                        <p>#}
+{#                                            با تقویت چیدمان فیزیکی بیمارستانها و مراکز درمانی می توان ایمنی را افزایش#}
+{#                                            داد . . .#}
+{#                                        </p>#}
+{#                                        <div class="g-post-ranking">#}
+{#                                            <a class="likes" href="#" title=""><i class="fa fa-heart-o"></i>10 لایک</a>#}
+{#                                            <a class="coments" href="#" title=""><i class="fa fa-comment-o"></i> 5 نظر#}
+{#                                            </a>#}
+{#                                        </div>#}
+{##}
+{##}
+{#                                        <a href="#" title="" class="read">بیشتر بخون </a>#}
+{#                                    </div>#}
+{#                                </div>#}
+{#                                <div class="l-post">#}
+{#                                    <figure>#}
+{#                                        <img src="{% static 'images/images.png' %}" alt="">#}
+{#                                        <ul class="blg-socials">#}
+{#                                            <li><a href="#" title="" class="facebook"><i class="fa fa-facebook"></i></a>#}
+{#                                            </li>#}
+{#                                            <li><a href="#" title="" class="twitter"><i class="fa fa-twitter"></i></a>#}
+{#                                            </li>#}
+{#                                            <li><a href="#" title="" class="pinterest"><i#}
+{#                                                    class="fa fa-pinterest"></i></a></li>#}
+{#                                        </ul>#}
+{#                                    </figure>#}
+{#                                    <div class="l-post-meta">#}
+{#                                        <h4><a href="#" title="">هشت باور غلط درباره‌ی سلامت روان و حقایقی که باید#}
+{#                                            بدانید</a></h4>#}
+{#                                        <div class="l-post-ranking">#}
+{#                                            <a class="admin" href="#" title="">ادمین</a>#}
+{#                                            <a class="pdate" href="#" title="">23-04-99</a>#}
+{#                                            <a class="time-post" href="#" title=""> -12 ساعت قبل </a>#}
+{#                                        </div>#}
+{#                                        <p>#}
+{#                                            با تقویت چیدمان فیزیکی بیمارستانها و مراکز درمانی می توان ایمنی را افزایش#}
+{#                                            داد . . .#}
+{#                                        </p>#}
+{#                                        <div class="g-post-ranking">#}
+{#                                            <a class="likes" href="#" title=""><i class="fa fa-heart-o"></i>10 لایک</a>#}
+{#                                            <a class="coments" href="#" title=""><i class="fa fa-comment-o"></i> 5 نظر#}
+{#                                            </a>#}
+{#                                        </div>#}
+{##}
+{##}
+{#                                        <a href="#" title="" class="read">بیشتر بخون </a>#}
+{#                                    </div>#}
+{#                                </div>#}
+{#                                <div class="l-post">#}
+{#                                    <figure>#}
+{#                                        <img src="{% static 'images/landing.jpg' %}" alt="">#}
+{#                                        <ul class="blg-socials">#}
+{#                                            <li><a href="#" title="" class="facebook"><i class="fa fa-facebook"></i></a>#}
+{#                                            </li>#}
+{#                                            <li><a href="#" title="" class="twitter"><i class="fa fa-twitter"></i></a>#}
+{#                                            </li>#}
+{#                                            <li><a href="#" title="" class="pinterest"><i#}
+{#                                                    class="fa fa-pinterest"></i></a></li>#}
+{#                                        </ul>#}
+{#                                    </figure>#}
+{#                                    <div class="l-post-meta">#}
+{#                                        <h4><a href="#" title="">هشت باور غلط درباره‌ی سلامت روان و حقایقی که باید#}
+{#                                            بدانید</a></h4>#}
+{#                                        <div class="l-post-ranking">#}
+{#                                            <a class="admin" href="#" title="">ادمین</a>#}
+{#                                            <a class="pdate" href="#" title="">23-04-99</a>#}
+{#                                            <a class="time-post" href="#" title=""> -12 ساعت قبل </a>#}
+{#                                        </div>#}
+{#                                        <p>#}
+{#                                            با تقویت چیدمان فیزیکی بیمارستانها و مراکز درمانی می توان ایمنی را افزایش#}
+{#                                            داد . . .#}
+{#                                        </p>#}
+{#                                        <div class="g-post-ranking">#}
+{#                                            <a class="likes" href="#" title=""><i class="fa fa-heart-o"></i>10 لایک</a>#}
+{#                                            <a class="coments" href="#" title=""><i class="fa fa-comment-o"></i> 5 نظر#}
+{#                                            </a>#}
+{#                                        </div>#}
+{##}
+{##}
+{#                                        <a href="#" title="" class="read">بیشتر بخون </a>#}
+{#                                    </div>#}
+{#                                </div>#}
+{#                                <button class="btn-view btn-load-more"> بارگذاری بیشتر</button>#}
+{#                            </div>#}
+{#                        </div>#}
+{##}
+{#                    </div>#}
+{#                </div>#}
+{#            </div>#}
+{#        </section>#}
+{#    </div>#}
+{#{% endblock %}#}
+{% extends 'parent/base_blog.html' %}
+{% load static %}
+{% load jformat %}
+
+{% block content %}
+    <div class="theme-layout">
+        <section>
+            <div class="gap gray-bg">
+                <div class="container">
+                    <div class="row" id="page-contents">
+                        <div class="col-lg-12">
+                            <div class="blog-sec">
+                                <div class="post-filter-sec">
+                                    <form method="get" action="" class="filter-form" id="main-filter-form">
+                                        <input type="text" name="search" placeholder="جستجوی پست"
+                                               value="{{ request.GET.search|default:'' }}">
+                                        <button type="submit"><i class="ti-search"></i></button>
+                                    </form>
+
+                                    <div class="purify">
+                                        <span> فیلتر بر اساس </span>
+
+                                        <select name="category" form="main-filter-form"
+                                                onchange="document.getElementById('main-filter-form').submit()">
+                                            <option value="">همه دسته ها</option>
+                                            {% for cat in categories %}
+                                                <option value="{{ cat.id }}"
+                                                        {% if selected_category == cat.id|stringformat:"i" %}selected{% endif %}>
+                                                    {{ cat.title }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+
+                                        <select name="sort" form="main-filter-form"
+                                                onchange="document.getElementById('main-filter-form').submit()">
+                                            <option value="">مرتب‌سازی پیش‌فرض</option>
+                                            <option value="title_asc"
+                                                    {% if selected_sort == 'title_asc' %}selected{% endif %}>صعودی الف-ی
+                                            </option>
+                                            <option value="title_desc"
+                                                    {% if selected_sort == 'title_desc' %}selected{% endif %}>نزولی
+                                                ی-الف
+                                            </option>
+                                            <option value="date_desc"
+                                                    {% if selected_sort == 'date_desc' %}selected{% endif %}>نزولی
+                                                (تاریخ)
+                                            </option>
+                                            <option value="date_asc"
+                                                    {% if selected_sort == 'date_asc' %}selected{% endif %}>صعودی
+                                                (تاریخ)
+                                            </option>
+                                        </select>
+
+                                        <a href="{% url 'blog:post_list' %}" title="">جدا کردن</a>
+                                    </div>
+                                </div>
+
+                                {% for post in posts %}
+                                    <div class="l-post">
+                                        <figure>
+                                            {% if post.image %}
+                                                <img src="{{ post.image.url }}"
+                                                     alt="{{ post.title }}"
+                                                     style="width:400px;height:255px;object-fit:cover;display:block;">
+                                            {% else %}
+                                                <img src="{% static 'images/blog-detailfull.jpg' %}"
+                                                     alt="{{ post.title }}"
+                                                     style="width:400px;height:255px;object-fit:cover;display:block;">
+                                            {% endif %}
+
+                                        </figure>
+                                        <div class="l-post-meta">
+                                            <h4>
+                                                <a href="{{ post.get_absolute_url }}" title="{{ post.title }}">
+                                                    {{ post.title }}
+                                                </a>
+                                            </h4>
+                                            <div class="l-post-ranking">
+                                                <a class="admin" href="{{ post.author.get_absolute_url }}" title="">
+                                                    {% if post.author.get_full_name %}
+                                                        {{ post.author.get_full_name }}
+                                                    {% else %}
+                                                        {{ post.author.username }}
+                                                    {% endif %}
+                                                </a>
+                                                <a class="pdate" title="">
+                                                    {{ post.created|jformat:"%Y/%m/%d" }}
+                                                </a>
+                                            </div>
+                                            <p>
+                                                {{ post.description|truncatewords:10 }}
+                                            </p>
+
+
+                                            <a href="{{ post.get_absolute_url }}" title="" class="read">بیشتر بخون</a>
+                                        </div>
+                                    </div>
+                                {% empty %}
+                                    <div class="alert alert-info text-center">
+                                        هیچ پستی یافت نشد.
+                                    </div>
+                                {% endfor %}
+
+                                {% if posts.has_next %}
+                                    <div class="text-center my-4" style="margin-top: 25px; text-align: center;">
+                                        <button id="load-more-btn"
+                                                data-page="{{ posts.next_page_number }}"
+                                                class="btn-view btn-load-more">
+                                            بارگذاری بیشتر
+                                        </button>
+                                    </div>
+                                {% endif %}
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const loadMoreBtn = document.getElementById('load-more-btn');
+            if (!loadMoreBtn) return;
+
+            loadMoreBtn.addEventListener('click', function () {
+                const page = this.getAttribute('data-page');
+                const urlParams = new URLSearchParams(window.location.search);
+                urlParams.set('page', page);
+
+                fetch(`${window.location.pathname}?${urlParams.toString()}`, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                    .then(response => response.text())
+                    .then(html => {
+                        const parser = new DOMParser();
+                        const doc = parser.parseFromString(html, 'text/html');
+
+                        // پیدا کردن پست‌های جدید و اضافه کردن آن‌ها به لیست فعلی
+                        const newPosts = doc.querySelectorAll('.blog-sec .l-post');
+                        const blogSec = document.querySelector('.blog-sec');
+                        const loadMoreContainer = loadMoreBtn.parentElement;
+
+                        newPosts.forEach(post => {
+                            blogSec.insertBefore(post, loadMoreContainer);
+                        });
+
+                        // به‌روزرسانی یا حذف دکمه «بارگذاری بیشتر»
+                        const newBtn = doc.getElementById('load-more-btn');
+                        if (newBtn) {
+                            loadMoreBtn.setAttribute('data-page', newBtn.getAttribute('data-page'));
+                        } else {
+                            loadMoreBtn.remove();
+                        }
+                    });
+            });
+        });
+    </script>
+{% endblock %}

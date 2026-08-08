@@ -1,0 +1,1378 @@
+{#{% extends "parent/base.html" %}#}
+{#{% load static %}#}
+{##}
+{#{% block title %}صندوق پیام‌ها{% endblock %}#}
+{##}
+{#{% block content %}#}
+{#    <style>#}
+{#        .chat-messages-container {#}
+{#            display: flex;#}
+{#            flex-direction: column;#}
+{#            gap: 12px;#}
+{#            padding: 20px;#}
+{#            overflow-y: auto;#}
+{#            max-height: 380px;#}
+{#            list-style: none;#}
+{#            margin: 0;#}
+{#            direction: rtl; /* تضمین راست‌چین بودن محیط پیام‌ها */#}
+{#        }#}
+{##}
+{#        .message-item {#}
+{#            display: flex;#}
+{#            gap: 10px;#}
+{#            animation: slideIn 0.3s ease-out;#}
+{#            margin-bottom: 8px;#}
+{#        }#}
+{##}
+{#        /* پیام‌های من (سمت راست) */#}
+{#        .message-item.me {#}
+{#            flex-direction: row; /* در محیط راست‌چین، ترتیب را از راست به چپ نگه می‌دارد */#}
+{#            justify-content: flex-start; /* به لبه راست می‌چسبد */#}
+{#        }#}
+{##}
+{#        /* پیام‌های طرف مقابل (سمت چپ) */#}
+{#        .message-item.you {#}
+{#            flex-direction: row-reverse; /* جریان را چپ به راست می‌کند */#}
+{#            justify-content: flex-start; /* به لبه چپ می‌چسبد */#}
+{#        }#}
+{##}
+{#        .message-avatar {#}
+{#            width: 36px;#}
+{#            height: 36px;#}
+{#            border-radius: 50%;#}
+{#            object-fit: cover;#}
+{#            flex-shrink: 0;#}
+{#        }#}
+{##}
+{#        .message-bubble-wrapper {#}
+{#            display: flex;#}
+{#            flex-direction: column;#}
+{#            max-width: 70%; /* جلوگیری از فشرده شدن بیش از حد */#}
+{#        }#}
+{##}
+{#        .message-bubble {#}
+{#            overflow-wrap: break-word; /* شکستن کلمات فقط در صورت طولانی بودن یک کلمه (مثل لینک) */#}
+{#            word-break: normal; /* جلوگیری از شکستن حرف به حرف */#}
+{#            white-space: pre-wrap; /* حفظ فاصله‌ها و اینترهای متن */#}
+{#            border-radius: 18px;#}
+{#            padding: 10px 14px;#}
+{#            font-size: 13px;#}
+{#            line-height: 1.5;#}
+{#            display: inline-block;#}
+{#            animation: bubblePop 0.3s ease-out;#}
+{#        }#}
+{##}
+{#        .message-item.me .message-bubble {#}
+{#            background: linear-gradient(135deg, #088dcd 0%, #0a73b5 100%);#}
+{#            color: white;#}
+{#            border-bottom-right-radius: 4px;#}
+{#            box-shadow: 0 2px 6px rgba(8, 141, 205, 0.3);#}
+{#        }#}
+{##}
+{#        .message-item.you .message-bubble {#}
+{#            background: #f0f0f0;#}
+{#            color: #333;#}
+{#            border-bottom-left-radius: 4px;#}
+{#            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);#}
+{#        }#}
+{##}
+{#        @keyframes slideIn {#}
+{#            from {#}
+{#                opacity: 0;#}
+{#                transform: translateY(10px);#}
+{#            }#}
+{#            to {#}
+{#                opacity: 1;#}
+{#                transform: translateY(0);#}
+{#            }#}
+{#        }#}
+{##}
+{#        @keyframes bubblePop {#}
+{#            0% {#}
+{#                transform: scale(0.8);#}
+{#                opacity: 0;#}
+{#            }#}
+{#            70% {#}
+{#                transform: scale(1.05);#}
+{#            }#}
+{#            100% {#}
+{#                transform: scale(1);#}
+{#                opacity: 1;#}
+{#            }#}
+{#        }#}
+{##}
+{#        .timestamp {#}
+{#            font-size: 11px;#}
+{#            color: #999;#}
+{#            margin-top: 4px;#}
+{#        }#}
+{##}
+{#        /* تنظیم زمان پیام‌های من */#}
+{#        .message-item.me .timestamp {#}
+{#            text-align: right;#}
+{#            padding-right: 5px;#}
+{#        }#}
+{##}
+{#        /* تنظیم زمان پیام‌های شما */#}
+{#        .message-item.you .timestamp {#}
+{#            text-align: left;#}
+{#            padding-left: 5px;#}
+{#        }#}
+{#    </style>#}
+{##}
+{#    <div class="central-meta">#}
+{#        <div class="messages">#}
+{#            <h5 class="f-title">#}
+{#                <i class="ti-bell"></i> پیام‌ها#}
+{#                <span class="more-options"><i class="fa fa-ellipsis-h"></i></span>#}
+{#            </h5>#}
+{#            <div class="message-box" style="display: flex; min-height: 550px;">#}
+{##}
+{#                <ul class="peoples"#}
+{#                    style="width: 35%; border-left: 1px solid #e6ecf5; margin: 0; padding: 0; list-style: none; overflow-y: auto; max-height: 550px;">#}
+{#                    {% for room in rooms %}#}
+{#                        {% if room.user1 == request.user %}#}
+{#                            {% with room.user2 as opponent %}#}
+{#                                <li class="contact-item" data-room-id="{{ room.id }}"#}
+{#                                    data-username="{{ opponent.username }}"#}
+{#                                    style="padding: 12px 15px; border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background 0.2s;">#}
+{#                                    <div style="display: flex; align-items: center; text-decoration: none; color: #333;">#}
+{#                                        <figure style="margin: 0 10px 0 0; position: relative;">#}
+{#                                            <img src="#}
+{##}
+{#                                                    {% if opponent.photo %}{{ opponent.photo.url }}{% else %}/static/images/images.png{% endif %}"#}
+{#                                                 alt="{{ opponent.username }}"#}
+{#                                                 style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">#}
+{#                                            <span class="status {% if opponent.is_online %}f-online{% else %}f-off{% endif %}"#}
+{#                                                  style="width: 12px; height: 12px; border-radius: 50%; position: absolute; bottom: 0; right: 0; border: 2px solid white;"></span>#}
+{#                                        </figure>#}
+{#                                        <div class="people-name" style="flex: 1;">#}
+{#                                            <span style="font-size: 14px; font-weight: 500; display: block;">{{ opponent.get_full_name|default:opponent.username }}</span>#}
+{#                                            <span style="font-size: 12px; color: #999; display: block;">آنلاین</span>#}
+{#                                        </div>#}
+{#                                    </div>#}
+{#                                </li>#}
+{#                            {% endwith %}#}
+{#                        {% else %}#}
+{#                            {% with room.user1 as opponent %}#}
+{#                                <li class="contact-item" data-room-id="{{ room.id }}"#}
+{#                                    data-username="{{ opponent.username }}"#}
+{#                                    style="padding: 12px 15px; border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background 0.2s;">#}
+{#                                    <div style="display: flex; align-items: center; text-decoration: none; color: #333;">#}
+{#                                        <figure style="margin: 0 10px 0 0; position: relative; width: 40px; height: 40px; flex-shrink: 0;">#}
+{#                                            <img src="#}
+{##}
+{#                                                    {% if opponent.photo %}{{ opponent.photo.url }}{% else %}{% static 'images/images.png' %}{% endif %}"#}
+{#                                                 alt="{{ opponent.username }}"#}
+{#                                                 style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0; display: block;">#}
+{#                                            <span class="status {% if opponent.is_online %}f-online{% else %}f-off{% endif %}"#}
+{#                                                  style="width: 12px; height: 12px; border-radius: 50%; position: absolute; bottom: 0; right: 0; border: 2px solid white;"></span>#}
+{#                                        </figure>#}
+{#                                        <div class="people-name" style="flex: 1;">#}
+{#                                            <span style="font-size: 14px; font-weight: 500; display: block;">{{ opponent.get_full_name|default:opponent.username }}</span>#}
+{#                                            <span style="font-size: 12px; color: #999; display: block;">آنلاین</span>#}
+{#                                        </div>#}
+{#                                    </div>#}
+{#                                </li>#}
+{#                            {% endwith %}#}
+{#                        {% endif %}#}
+{#                    {% empty %}#}
+{#                        <li style="padding: 20px; text-align: center; color: #999; font-size: 13px;">#}
+{#                            هنوز گفتگویی آغاز نشده است.#}
+{#                        </li>#}
+{#                    {% endfor %}#}
+{#                </ul>#}
+{##}
+{#                <div class="peoples-mesg-box" id="active-chat-box"#}
+{#                     style="width: 65%; display: flex; flex-direction: column; justify-content: center; background: #fafafa; padding: 0;">#}
+{#                    <div class="conversation-head" id="chat-placeholder" style="text-align: center; width: 100%;">#}
+{#                        <h6 style="color: #888; font-size: 14px; margin: 0; padding: 20px;">یک مخاطب را انتخاب کنید</h6>#}
+{#                    </div>#}
+{#                </div>#}
+{##}
+{#            </div>#}
+{#        </div>#}
+{#    </div>#}
+{##}
+{#    <script>#}
+{#        const CURRENT_USERNAME = "{{ request.user.username }}";#}
+{#        const ACTIVE_ROOM_ID = "{{ active_room_id|default:'' }}";#}
+{#        let chatSocket = null;#}
+{##}
+{#        function loadChat(roomId, opponentName, opponentAvatar, opponentStatusClass, opponentStatusColor) {#}
+{#            const newUrl = `{% url 'chat:room_detail' 0 %}`.replace('0', roomId);#}
+{#            window.history.pushState({roomId: roomId}, '', newUrl);#}
+{##}
+{#            document.querySelectorAll('.contact-item').forEach(i => i.style.background = 'transparent');#}
+{#            const targetItem = document.querySelector(`[data-room-id="${roomId}"]`);#}
+{#            if (targetItem) targetItem.style.background = '#f5f9fc';#}
+{##}
+{#            const chatBox = document.getElementById('active-chat-box');#}
+{#            chatBox.style.justifyContent = 'space-between';#}
+{#            chatBox.style.background = '#fff';#}
+{#            chatBox.style.padding = '0';#}
+{##}
+{#            chatBox.innerHTML = `#}
+{#                <div class="conversation-head" style="padding: 15px 20px; border-bottom: 1px solid #e6ecf5; display: flex; align-items: center;">#}
+{#                    <figure style="margin: 0 15px 0 0; position: relative;">#}
+{#                        <img src="${opponentAvatar}" alt="" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">#}
+{#                        <span style="width: 12px; height: 12px; background: #42b72a; border-radius: 50%; position: absolute; bottom: 0; right: 0; border: 2px solid white;"></span>#}
+{#                    </figure>#}
+{#                    <div>#}
+{#                        <span style="font-size: 14px; font-weight: bold; display: block;">${opponentName}</span>#}
+{#                        <span style="font-size: 11px; color: #999;">آنلاین</span>#}
+{#                    </div>#}
+{#                </div>#}
+{##}
+{#                <div class="chat-messages-container" id="chatting-area">#}
+{#                    <li style="text-align:center; color:#aaa; font-size:12px;">در حال بارگذاری پیام‌ها...</li>#}
+{#                </div>#}
+{##}
+{#                <div class="message-text-container" style="padding: 15px 20px; border-top: 1px solid #e6ecf5;">#}
+{#                    <form id="chat-form" style="display: flex; position: relative; gap: 10px;">#}
+{#                        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">#}
+{#                        <textarea id="chat-input" placeholder="پیام خود را بنویسید..." style="flex: 1; max-height: 100px; padding: 10px 14px; border: 1px solid #e6ecf5; border-radius: 20px; resize: none; outline: none; font-size: 13px; font-family: inherit;"></textarea>#}
+{#                        <button type="submit" title="ارسال" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #088dcd 0%, #0a73b5 100%); border: none; color: white; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;"><i class="fa fa-paper-plane"></i></button>#}
+{#                    </form>#}
+{#                </div>#}
+{#            `;#}
+{##}
+{#            const fetchUrl = "{% url 'chat:get_room_messages' 0 %}".replace('0', roomId);#}
+{#            fetch(fetchUrl)#}
+{#                .then(response => {#}
+{#                    if (!response.ok) {#}
+{#                        throw new Error('Network response was not ok');#}
+{#                    }#}
+{#                    return response.json();#}
+{#                })#}
+{#                .then(data => {#}
+{#                    const chattingArea = document.getElementById('chatting-area');#}
+{#                    chattingArea.innerHTML = '';#}
+{##}
+{#                    if (data.messages.length === 0) {#}
+{#                        chattingArea.innerHTML = '<div style="text-align:center; color:#aaa; font-size:12px; padding: 20px;">هنوز پیامی در این گفتگو ارسال نشده است.</div>';#}
+{#                    } else {#}
+{#                        data.messages.forEach(msg => {#}
+{#                            const messageEl = createMessageElement(msg.sender, msg.text, msg.avatar, msg.created_at);#}
+{#                            chattingArea.appendChild(messageEl);#}
+{#                        });#}
+{#                    }#}
+{#                    chattingArea.scrollTop = chattingArea.scrollHeight;#}
+{#                    setupChatWebSocket(roomId);#}
+{#                })#}
+{#                .catch(err => {#}
+{#                    console.error("خطا در بارگذاری پیام‌ها:", err);#}
+{#                    document.getElementById('chatting-area').innerHTML = '<div style="text-align:center; color:red; font-size:12px; padding: 20px;">خطا در دریافت اطلاعات</div>';#}
+{#                });#}
+{#        }#}
+{##}
+{#        function createMessageElement(sender, text, avatar, timestamp) {#}
+{#            const li = document.createElement('li');#}
+{#            li.className = `message-item ${sender === CURRENT_USERNAME ? 'me' : 'you'}`;#}
+{##}
+{#            const avatarImg = document.createElement('img');#}
+{#            avatarImg.className = 'message-avatar';#}
+{#            avatarImg.src = avatar || '/static/images/images.png';#}
+{#            avatarImg.alt = sender;#}
+{##}
+{#            const wrapper = document.createElement('div');#}
+{#            wrapper.className = 'message-bubble-wrapper';#}
+{##}
+{#            const bubbleInner = document.createElement('div');#}
+{#            bubbleInner.className = 'message-bubble';#}
+{#            bubbleInner.textContent = text;#}
+{##}
+{#            const time = document.createElement('div');#}
+{#            time.className = 'timestamp';#}
+{#            time.textContent = timestamp || new Date().toLocaleTimeString('fa-IR', {#}
+{#                hour: '2-digit',#}
+{#                minute: '2-digit'#}
+{#            });#}
+{##}
+{#            wrapper.appendChild(bubbleInner);#}
+{#            wrapper.appendChild(time);#}
+{##}
+{#            li.appendChild(avatarImg);#}
+{#            li.appendChild(wrapper);#}
+{##}
+{#            return li;#}
+{#        }#}
+{##}
+{#        document.querySelectorAll('.contact-item').forEach(item => {#}
+{#            item.addEventListener('click', function () {#}
+{#                const roomId = this.getAttribute('data-room-id');#}
+{#                const opponentName = this.querySelector('.people-name span').innerText;#}
+{#                const opponentAvatar = this.querySelector('figure img').src;#}
+{#                const opponentStatusClass = this.querySelector('.status').classList.contains('f-online') ? '(آنلاین)' : '(آفلاین)';#}
+{#                const opponentStatusColor = this.querySelector('.status').classList.contains('f-online') ? '#42b72a' : '#a0a0a0';#}
+{##}
+{#                loadChat(roomId, opponentName, opponentAvatar, opponentStatusClass, opponentStatusColor);#}
+{#            });#}
+{#        });#}
+{##}
+{#        if (ACTIVE_ROOM_ID) {#}
+{#            const activeItem = document.querySelector(`[data-room-id="${ACTIVE_ROOM_ID}"]`);#}
+{#            if (activeItem) {#}
+{#                const roomId = activeItem.getAttribute('data-room-id');#}
+{#                const opponentName = activeItem.querySelector('.people-name span').innerText;#}
+{#                const opponentAvatar = activeItem.querySelector('figure img').src;#}
+{#                const opponentStatusClass = activeItem.querySelector('.status').classList.contains('f-online') ? '(آنلاین)' : '(آفلاین)';#}
+{#                const opponentStatusColor = activeItem.querySelector('.status').classList.contains('f-online') ? '#42b72a' : '#a0a0a0';#}
+{##}
+{#                setTimeout(() => {#}
+{#                    loadChat(roomId, opponentName, opponentAvatar, opponentStatusClass, opponentStatusColor);#}
+{#                }, 100);#}
+{#            }#}
+{#        }#}
+{##}
+{#        function setupChatWebSocket(roomId) {#}
+{#            if (chatSocket !== null) {#}
+{#                chatSocket.close();#}
+{#            }#}
+{##}
+{#            const wsStart = window.location.protocol === "https:" ? "wss://" : "ws://";#}
+{#            chatSocket = new WebSocket(wsStart + window.location.host + '/ws/chat/' + roomId + '/');#}
+{##}
+{#            chatSocket.onmessage = function (e) {#}
+{#                const data = JSON.parse(e.data);#}
+{#                const chattingArea = document.getElementById('chatting-area');#}
+{#                const messageText = data.message || data.text || '';#}
+{##}
+{#                const messageEl = createMessageElement(data.sender, messageText, data.avatar, data.timestamp);#}
+{#                chattingArea.appendChild(messageEl);#}
+{#                chattingArea.scrollTop = chattingArea.scrollHeight;#}
+{#            };#}
+{##}
+{#            document.getElementById('chat-form').onsubmit = function (e) {#}
+{#                e.preventDefault();#}
+{#                const messageInput = document.getElementById('chat-input');#}
+{#                const message = messageInput.value.trim();#}
+{##}
+{#                if (message !== "") {#}
+{#                    chatSocket.send(JSON.stringify({#}
+{#                        'message': message,#}
+{#                        'sender': CURRENT_USERNAME#}
+{#                    }));#}
+{#                    messageInput.value = '';#}
+{#                    messageInput.style.height = 'auto';#}
+{#                }#}
+{#            };#}
+{#        }#}
+{##}
+{#        // اتصال به وب‌ساکت وضعیت آنلاین/آفلاین#}
+{#        const presenceSocket = new WebSocket(#}
+{#            (window.location.protocol === 'https:' ? 'wss://' : 'ws://')#}
+{#            + window.location.host + '/ws/presence/'#}
+{#        );#}
+{##}
+{#        presenceSocket.onmessage = function (e) {#}
+{#            const data = JSON.parse(e.data);#}
+{#            const targetUsername = data.username;#}
+{#            const isOnline = data.is_online;#}
+{##}
+{#            // ۱. پیدا کردن مخاطب مورد نظر در لیست سمت راست بر اساس ویژگی data-username#}
+{#            const contactItem = document.querySelector(`[data-username="${targetUsername}"]`);#}
+{##}
+{#            if (contactItem) {#}
+{#                const statusBadge = contactItem.querySelector('.status');#}
+{#                const statusText = contactItem.querySelector('.people-name span:last-child');#}
+{##}
+{#                if (isOnline) {#}
+{#                    // تغییر به حالت آنلاین#}
+{#                    statusBadge.classList.remove('f-off');#}
+{#                    statusBadge.classList.add('f-online');#}
+{#                    if (statusText) statusText.textContent = "آنلاین";#}
+{#                } else {#}
+{#                    // تغییر به حالت آفلاین#}
+{#                    statusBadge.classList.remove('f-online');#}
+{#                    statusBadge.classList.add('f-off');#}
+{#                    if (statusText) statusText.textContent = "آفلاین";#}
+{#                }#}
+{#            }#}
+{##}
+{#            // ۲. اگر چت با این کاربر در حال حاضر باز است، هدر چت را هم آپدیت کن#}
+{#            const activeChatHeader = document.querySelector('.conversation-head');#}
+{#            if (activeChatHeader) {#}
+{#                const headerName = activeChatHeader.querySelector('span').textContent;#}
+{#                // بررسی تطبیق نام (می‌توانید آیدی یا متغیر دیگری را هم چک کنید)#}
+{#                const opponentItem = document.querySelector(`[data-username="${targetUsername}"]`);#}
+{#                if (opponentItem) {#}
+{#                    const opponentDisplayName = opponentItem.querySelector('.people-name span').innerText;#}
+{#                    if (headerName === opponentDisplayName) {#}
+{#                        const headerStatusText = activeChatHeader.querySelector('span:last-child');#}
+{#                        const headerStatusDot = activeChatHeader.querySelector('figure span');#}
+{##}
+{#                        if (isOnline) {#}
+{#                            headerStatusText.textContent = "آنلاین";#}
+{#                            headerStatusDot.style.background = "#42b72a";#}
+{#                        } else {#}
+{#                            headerStatusText.textContent = "آفلاین";#}
+{#                            headerStatusDot.style.background = "#a0a0a0";#}
+{#                        }#}
+{#                    }#}
+{#                }#}
+{#            }#}
+{#        };#}
+{##}
+{#        presenceSocket.onclose = function (e) {#}
+{#            console.log("اتصال سوکت وضعیت قطع شد.");#}
+{#        };#}
+{#    </script>#}
+{#{% endblock %}#}
+{#{% extends "parent/base.html" %}#}
+{#{% load static %}#}
+{##}
+{#{% block title %}صندوق پیام‌ها{% endblock %}#}
+{##}
+{#{% block content %}#}
+{#    <style>#}
+{#        .chat-messages-container {#}
+{#            display: flex;#}
+{#            flex-direction: column;#}
+{#            gap: 12px;#}
+{#            padding: 20px;#}
+{#            overflow-y: auto;#}
+{#            max-height: 380px;#}
+{#            list-style: none;#}
+{#            margin: 0;#}
+{#            direction: rtl;#}
+{#        }#}
+{##}
+{#        .message-item {#}
+{#            display: flex;#}
+{#            gap: 10px;#}
+{#            animation: slideIn 0.3s ease-out;#}
+{#            margin-bottom: 8px;#}
+{#        }#}
+{##}
+{#        /* پیام‌های من (سمت راست) */#}
+{#        .message-item.me {#}
+{#            flex-direction: row;#}
+{#            justify-content: flex-start;#}
+{#        }#}
+{##}
+{#        /* پیام‌های طرف مقابل (سمت چپ) */#}
+{#        .message-item.you {#}
+{#            flex-direction: row-reverse;#}
+{#            justify-content: flex-start;#}
+{#        }#}
+{##}
+{#        .message-avatar {#}
+{#            width: 36px;#}
+{#            height: 36px;#}
+{#            border-radius: 50%;#}
+{#            object-fit: cover;#}
+{#            flex-shrink: 0;#}
+{#        }#}
+{##}
+{#        .message-bubble-wrapper {#}
+{#            display: flex;#}
+{#            flex-direction: column;#}
+{#            max-width: 70%;#}
+{#        }#}
+{##}
+{#        .message-bubble {#}
+{#            overflow-wrap: break-word;#}
+{#            word-break: normal;#}
+{#            white-space: pre-wrap;#}
+{#            border-radius: 18px;#}
+{#            padding: 10px 14px;#}
+{#            font-size: 13px;#}
+{#            line-height: 1.5;#}
+{#            display: inline-block;#}
+{#            animation: bubblePop 0.3s ease-out;#}
+{#        }#}
+{##}
+{#        .message-item.me .message-bubble {#}
+{#            background: linear-gradient(135deg, #088dcd 0%, #0a73b5 100%);#}
+{#            color: white;#}
+{#            border-bottom-right-radius: 4px;#}
+{#            box-shadow: 0 2px 6px rgba(8, 141, 205, 0.3);#}
+{#        }#}
+{##}
+{#        .message-item.you .message-bubble {#}
+{#            background: #f0f0f0;#}
+{#            color: #333;#}
+{#            border-bottom-left-radius: 4px;#}
+{#            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);#}
+{#        }#}
+{##}
+{#        @keyframes slideIn {#}
+{#            from { opacity: 0; transform: translateY(10px); }#}
+{#            to { opacity: 1; transform: translateY(0); }#}
+{#        }#}
+{##}
+{#        @keyframes bubblePop {#}
+{#            0% { transform: scale(0.8); opacity: 0; }#}
+{#            70% { transform: scale(1.05); }#}
+{#            100% { transform: scale(1); opacity: 1; }#}
+{#        }#}
+{##}
+{#        .timestamp {#}
+{#            font-size: 11px;#}
+{#            color: #999;#}
+{#            margin-top: 4px;#}
+{#        }#}
+{##}
+{#        .message-item.me .timestamp {#}
+{#            text-align: right;#}
+{#            padding-right: 5px;#}
+{#        }#}
+{##}
+{#        .message-item.you .timestamp {#}
+{#            text-align: left;#}
+{#            padding-left: 5px;#}
+{#        }#}
+{##}
+{#        /* استایل‌های چراغ وضعیت آنلاین و آفلاین */#}
+{#        .status.f-online {#}
+{#            background-color: #42b72a !important;#}
+{#        }#}
+{#        .status.f-off {#}
+{#            background-color: #a0a0a0 !important;#}
+{#        }#}
+{#    </style>#}
+{##}
+{#    <div class="central-meta">#}
+{#        <div class="messages">#}
+{#            <h5 class="f-title"><i class="ti-bell"></i> پیام‌ها</h5>#}
+{#            <div class="message-box" style="display: flex; min-height: 550px;">#}
+{##}
+{#                <ul class="peoples" style="width: 35%; border-left: 1px solid #e6ecf5; margin: 0; padding: 0; list-style: none; overflow-y: auto; max-height: 550px;">#}
+{#                    {% for room in rooms %}#}
+{#                        {% if room.user1 == request.user %}#}
+{#                            {% with room.user2 as opponent %}#}
+{#                                <li class="contact-item" data-room-id="{{ room.id }}" data-username="{{ opponent.username }}" style="padding: 12px 15px; border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background 0.2s;">#}
+{#                                    <div style="display: flex; align-items: center; text-decoration: none; color: #333;">#}
+{#                                        <figure style="margin: 0 10px 0 0; position: relative; width: 40px; height: 40px; flex-shrink: 0;">#}
+{#                                            <img src="{% if opponent.photo %}{{ opponent.photo.url }}{% else %}{% static 'images/images.png' %}{% endif %}" alt="{{ opponent.username }}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0; display: block;" onerror="this.src='{% static 'images/images.png' %}'">#}
+{#                                            <span class="status {% if opponent.is_online %}f-online{% else %}f-off{% endif %}" style="width: 12px; height: 12px; border-radius: 50%; position: absolute; bottom: 0; right: 0; border: 2px solid white;"></span>#}
+{#                                        </figure>#}
+{#                                        <div class="people-name" style="flex: 1; padding-right: 10px;">#}
+{#                                            <span style="font-size: 14px; font-weight: 500; display: block;">{{ opponent.get_full_name|default:opponent.username }}</span>#}
+{#                                            <span class="status-text" style="font-size: 12px; color: #999; display: block;">{% if opponent.is_online %}آنلاین{% else %}آفلاین{% endif %}</span>#}
+{#                                        </div>#}
+{#                                    </div>#}
+{#                                </li>#}
+{#                            {% endwith %}#}
+{#                        {% else %}#}
+{#                            {% with room.user1 as opponent %}#}
+{#                                <li class="contact-item" data-room-id="{{ room.id }}" data-username="{{ opponent.username }}" style="padding: 12px 15px; border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background 0.2s;">#}
+{#                                    <div style="display: flex; align-items: center; text-decoration: none; color: #333;">#}
+{#                                        <figure style="margin: 0 10px 0 0; position: relative; width: 40px; height: 40px; flex-shrink: 0;">#}
+{#                                            <img src="{% if opponent.photo %}{{ opponent.photo.url }}{% else %}{% static 'images/images.png' %}{% endif %}" alt="{{ opponent.username }}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0; display: block;" onerror="this.src='{% static 'images/images.png' %}'">#}
+{#                                            <span class="status {% if opponent.is_online %}f-online{% else %}f-off{% endif %}" style="width: 12px; height: 12px; border-radius: 50%; position: absolute; bottom: 0; right: 0; border: 2px solid white;"></span>#}
+{#                                        </figure>#}
+{#                                        <div class="people-name" style="flex: 1; padding-right: 10px;">#}
+{#                                            <span style="font-size: 14px; font-weight: 500; display: block;">{{ opponent.get_full_name|default:opponent.username }}</span>#}
+{#                                            <span class="status-text" style="font-size: 12px; color: #999; display: block;">{% if opponent.is_online %}آنلاین{% else %}آفلاین{% endif %}</span>#}
+{#                                        </div>#}
+{#                                    </div>#}
+{#                                </li>#}
+{#                            {% endwith %}#}
+{#                        {% endif %}#}
+{#                    {% empty %}#}
+{#                        <li style="padding: 20px; text-align: center; color: #999; font-size: 13px;">هنوز گفتگویی آغاز نشده است.</li>#}
+{#                    {% endfor %}#}
+{#                </ul>#}
+{##}
+{#                <div class="peoples-mesg-box" id="active-chat-box" style="width: 65%; display: flex; flex-direction: column; justify-content: center; background: #fafafa; padding: 0;">#}
+{#                    <div class="conversation-head" id="chat-placeholder" style="text-align: center; width: 100%;">#}
+{#                        <h6 style="color: #888; font-size: 14px; margin: 0; padding: 20px;">یک مخاطب را انتخاب کنید</h6>#}
+{#                    </div>#}
+{#                </div>#}
+{##}
+{#            </div>#}
+{#        </div>#}
+{#    </div>#}
+{##}
+{#    <script>#}
+{#        const CURRENT_USERNAME = "{{ request.user.username }}";#}
+{#        const ACTIVE_ROOM_ID = "{{ active_room_id|default:'' }}";#}
+{#        const DEFAULT_AVATAR_URL = "{% static 'images/images.png' %}";#}
+{#        let chatSocket = null;#}
+{##}
+{#        function loadChat(roomId, opponentName, opponentAvatar, isOnline) {#}
+{#            const newUrl = `{% url 'chat:room_detail' 0 %}`.replace('0', roomId);#}
+{#            window.history.pushState({roomId: roomId}, '', newUrl);#}
+{##}
+{#            document.querySelectorAll('.contact-item').forEach(i => i.style.background = 'transparent');#}
+{#            const targetItem = document.querySelector(`[data-room-id="${roomId}"]`);#}
+{#            if (targetItem) targetItem.style.background = '#f5f9fc';#}
+{##}
+{#            const chatBox = document.getElementById('active-chat-box');#}
+{#            chatBox.style.justifyContent = 'space-between';#}
+{#            chatBox.style.background = '#fff';#}
+{#            chatBox.style.padding = '0';#}
+{##}
+{#            const statusDotColor = isOnline ? '#42b72a' : '#a0a0a0';#}
+{#            const statusText = isOnline ? 'آنلاین' : 'آفلاین';#}
+{##}
+{#            chatBox.innerHTML = `#}
+{#                <div class="conversation-head" style="padding: 15px 20px; border-bottom: 1px solid #e6ecf5; display: flex; align-items: center;">#}
+{#                    <figure style="margin: 0 15px 0 0; position: relative; width: 40px; height: 40px; flex-shrink: 0;">#}
+{#                        <img src="${opponentAvatar}" alt="" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0;" onerror="this.src='${DEFAULT_AVATAR_URL}'">#}
+{#                        <span class="header-status-dot" style="width: 12px; height: 12px; background: ${statusDotColor}; border-radius: 50%; position: absolute; bottom: 0; right: 0; border: 2px solid white;"></span>#}
+{#                    </figure>#}
+{#                    <div style="padding-right: 10px;">#}
+{#                        <span style="font-size: 14px; font-weight: bold; display: block;">${opponentName}</span>#}
+{#                        <span class="header-status-text" style="font-size: 11px; color: #999;">${statusText}</span>#}
+{#                    </div>#}
+{#                </div>#}
+{##}
+{#                <div class="chat-messages-container" id="chatting-area">#}
+{#                    <li style="text-align:center; color:#aaa; font-size:12px;">در حال بارگذاری پیام‌ها...</li>#}
+{#                </div>#}
+{##}
+{#                <div class="message-text-container" style="padding: 15px 20px; border-top: 1px solid #e6ecf5;">#}
+{#                    <form id="chat-form" style="display: flex; position: relative; gap: 10px;">#}
+{#                        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">#}
+{#                        <textarea id="chat-input" placeholder="پیام خود را بنویسید..." style="flex: 1; max-height: 100px; padding: 10px 14px; border: 1px solid #e6ecf5; border-radius: 20px; resize: none; outline: none; font-size: 13px; font-family: inherit;"></textarea>#}
+{#                        <button type="submit" title="ارسال" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #088dcd 0%, #0a73b5 100%); border: none; color: white; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;"><i class="fa fa-paper-plane"></i></button>#}
+{#                    </form>#}
+{#                </div>#}
+{#            `;#}
+{##}
+{#            const fetchUrl = "{% url 'chat:get_room_messages' 0 %}".replace('0', roomId);#}
+{#            fetch(fetchUrl)#}
+{#                .then(response => response.ok ? response.json() : Promise.reject())#}
+{#                .then(data => {#}
+{#                    const chattingArea = document.getElementById('chatting-area');#}
+{#                    chattingArea.innerHTML = '';#}
+{##}
+{#                    if (data.messages.length === 0) {#}
+{#                        chattingArea.innerHTML = '<div style="text-align:center; color:#aaa; font-size:12px; padding: 20px;">هنوز پیامی در این گفتگو ارسال نشده است.</div>';#}
+{#                    } else {#}
+{#                        data.messages.forEach(msg => {#}
+{#                            const messageEl = createMessageElement(msg.sender, msg.text, msg.avatar, msg.created_at);#}
+{#                            chattingArea.appendChild(messageEl);#}
+{#                        });#}
+{#                    }#}
+{#                    chattingArea.scrollTop = chattingArea.scrollHeight;#}
+{#                    setupChatWebSocket(roomId);#}
+{#                })#}
+{#                .catch(err => {#}
+{#                    console.error("خطا در بارگذاری پیام‌ها:", err);#}
+{#                    document.getElementById('chatting-area').innerHTML = '<div style="text-align:center; color:red; font-size:12px; padding: 20px;">خطا در دریافت اطلاعات</div>';#}
+{#                });#}
+{#        }#}
+{##}
+{#        function createMessageElement(sender, text, avatar, timestamp) {#}
+{#            const li = document.createElement('li');#}
+{#            li.className = `message-item ${sender === CURRENT_USERNAME ? 'me' : 'you'}`;#}
+{##}
+{#            const avatarImg = document.createElement('img');#}
+{#            avatarImg.className = 'message-avatar';#}
+{#            avatarImg.src = avatar || DEFAULT_AVATAR_URL;#}
+{#            avatarImg.alt = sender;#}
+{#            avatarImg.onerror = function() { this.src = DEFAULT_AVATAR_URL; };#}
+{##}
+{#            const wrapper = document.createElement('div');#}
+{#            wrapper.className = 'message-bubble-wrapper';#}
+{##}
+{#            const bubbleInner = document.createElement('div');#}
+{#            bubbleInner.className = 'message-bubble';#}
+{#            bubbleInner.textContent = text;#}
+{##}
+{#            const time = document.createElement('div');#}
+{#            time.className = 'timestamp';#}
+{#            time.textContent = timestamp || new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });#}
+{##}
+{#            wrapper.appendChild(bubbleInner);#}
+{#            wrapper.appendChild(time);#}
+{#            li.appendChild(avatarImg);#}
+{#            li.appendChild(wrapper);#}
+{##}
+{#            return li;#}
+{#        }#}
+{##}
+{#        document.querySelectorAll('.contact-item').forEach(item => {#}
+{#            item.addEventListener('click', function () {#}
+{#                const roomId = this.getAttribute('data-room-id');#}
+{#                const opponentName = this.querySelector('.people-name span').innerText;#}
+{#                const opponentAvatar = this.querySelector('figure img').src;#}
+{#                const isOnline = this.querySelector('.status').classList.contains('f-online');#}
+{##}
+{#                loadChat(roomId, opponentName, opponentAvatar, isOnline);#}
+{#            });#}
+{#        });#}
+{##}
+{#        if (ACTIVE_ROOM_ID) {#}
+{#            const activeItem = document.querySelector(`[data-room-id="${ACTIVE_ROOM_ID}"]`);#}
+{#            if (activeItem) {#}
+{#                const roomId = activeItem.getAttribute('data-room-id');#}
+{#                const opponentName = activeItem.querySelector('.people-name span').innerText;#}
+{#                const opponentAvatar = activeItem.querySelector('figure img').src;#}
+{#                const isOnline = activeItem.querySelector('.status').classList.contains('f-online');#}
+{##}
+{#                setTimeout(() => {#}
+{#                    loadChat(roomId, opponentName, opponentAvatar, isOnline);#}
+{#                }, 100);#}
+{#            }#}
+{#        }#}
+{##}
+{#        function setupChatWebSocket(roomId) {#}
+{#            if (chatSocket !== null) {#}
+{#                chatSocket.close();#}
+{#            }#}
+{##}
+{#            const wsStart = window.location.protocol === "https:" ? "wss://" : "ws://";#}
+{#            chatSocket = new WebSocket(wsStart + window.location.host + '/ws/chat/' + roomId + '/');#}
+{##}
+{#            chatSocket.onmessage = function (e) {#}
+{#                const data = JSON.parse(e.data);#}
+{#                const chattingArea = document.getElementById('chatting-area');#}
+{#                const messageText = data.message || data.text || '';#}
+{#                const senderAvatar = data.avatar || data.sender_avatar || DEFAULT_AVATAR_URL;#}
+{##}
+{#                if (chattingArea.innerText.includes("هنوز پیامی") || chattingArea.innerText.includes("در حال بارگذاری")) {#}
+{#                    chattingArea.innerHTML = '';#}
+{#                }#}
+{##}
+{#                const messageEl = createMessageElement(data.sender, messageText, senderAvatar, data.timestamp);#}
+{#                chattingArea.appendChild(messageEl);#}
+{#                chattingArea.scrollTop = chattingArea.scrollHeight;#}
+{#            };#}
+{##}
+{#            document.getElementById('chat-form').onsubmit = function (e) {#}
+{#                e.preventDefault();#}
+{#                const messageInput = document.getElementById('chat-input');#}
+{#                const message = messageInput.value.trim();#}
+{##}
+{#                if (message !== "") {#}
+{#                    chatSocket.send(JSON.stringify({#}
+{#                        'message': message,#}
+{#                        'sender': CURRENT_USERNAME#}
+{#                    }));#}
+{#                    messageInput.value = '';#}
+{#                    messageInput.style.height = 'auto';#}
+{#                }#}
+{#            };#}
+{#        }#}
+{##}
+{#        // --- بخش همگام‌سازی وضعیت آنلاین/آفلاین از طریق سوکت سراسری ---#}
+{#        const presenceSocket = new WebSocket(#}
+{#            (window.location.protocol === 'https:' ? 'wss://' : 'ws://')#}
+{#            + window.location.host + '/ws/presence/'#}
+{#        );#}
+{##}
+{#        presenceSocket.onmessage = function (e) {#}
+{#            const data = JSON.parse(e.data);#}
+{#            const targetUsername = data.username;#}
+{#            const isOnline = data.is_online;#}
+{##}
+{#            // ۱. آپدیت وضعیت در لیست سمت راست#}
+{#            const contactItem = document.querySelector(`[data-username="${targetUsername}"]`);#}
+{#            if (contactItem) {#}
+{#                const statusBadge = contactItem.querySelector('.status');#}
+{#                const statusText = contactItem.querySelector('.status-text');#}
+{##}
+{#                if (isOnline) {#}
+{#                    statusBadge.classList.remove('f-off');#}
+{#                    statusBadge.classList.add('f-online');#}
+{#                    if (statusText) statusText.textContent = "آنلاین";#}
+{#                } else {#}
+{#                    statusBadge.classList.remove('f-online');#}
+{#                    statusBadge.classList.add('f-off');#}
+{#                    if (statusText) statusText.textContent = "آفلاین";#}
+{#                }#}
+{#            }#}
+{##}
+{#            // ۲. آپدیت هدر چت فعال (اگر کاربر چت در حال تغییر وضعیت باشد)#}
+{#            const activeItem = document.querySelector('.contact-item[style*="background"]');#}
+{#            if (activeItem && activeItem.getAttribute('data-username') === targetUsername) {#}
+{#                const headerStatusDot = document.querySelector('.header-status-dot');#}
+{#                const headerStatusText = document.querySelector('.header-status-text');#}
+{##}
+{#                if (headerStatusDot) headerStatusDot.style.background = isOnline ? "#42b72a" : "#a0a0a0";#}
+{#                if (headerStatusText) headerStatusText.textContent = isOnline ? "آنلاین" : "آفلاین";#}
+{#            }#}
+{#        };#}
+{##}
+{#        presenceSocket.onclose = function (e) {#}
+{#            console.log("اتصال سوکت وضعیت قطع شد.");#}
+{#        };#}
+{#    </script>#}
+{#{% endblock %}#}
+{% extends "parent/base.html" %}
+{% load static %}
+
+{% block title %}صندوق پیام‌ها{% endblock %}
+{% block content %}
+    <style>
+        .chat-messages-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 380px;
+            list-style: none;
+            margin: 0;
+            direction: rtl;
+        }
+
+        .message-item {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            margin-bottom: 8px;
+            animation: slideIn 0.3s ease-out;
+            position: relative;
+        }
+
+        /* پیام‌های من (سمت راست) */
+        .message-item.me {
+            flex-direction: row;
+            justify-content: flex-start;
+        }
+
+        /* پیام‌های طرف مقابل (سمت چپ) */
+        .message-item.you {
+            flex-direction: row-reverse;
+            justify-content: flex-start;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .message-bubble-wrapper {
+            display: flex;
+            flex-direction: column;
+            max-width: 70%;
+        }
+
+        .message-bubble {
+            overflow-wrap: break-word;
+            word-break: normal;
+            white-space: pre-wrap;
+            border-radius: 18px;
+            padding: 10px 14px;
+            font-size: 13px;
+            line-height: 1.5;
+            display: inline-block;
+            animation: bubblePop 0.3s ease-out;
+        }
+
+        .message-item.me .message-bubble {
+            background: linear-gradient(135deg, #088dcd 0%, #0a73b5 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 2px 6px rgba(8, 141, 205, 0.3);
+        }
+
+        .message-item.you .message-bubble {
+            background: #f0f0f0;
+            color: #333;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 👈 استایل ویژه و تضمینی دکمه حذف پیام */
+        .delete-msg-btn {
+            background: rgba(255, 77, 79, 0.1) !important;
+            border: none !important;
+            color: #ff4d4f !important;
+            cursor: pointer !important;
+            padding: 6px !important;
+            border-radius: 50% !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 28px !important;
+            height: 28px !important;
+            margin: 0 4px !important;
+            align-self: center !important;
+            transition: all 0.2s ease !important;
+        }
+
+        .delete-msg-btn:hover {
+            background: #ff4d4f !important;
+            color: #fff !important;
+            transform: scale(1.1);
+        }
+
+        .delete-msg-btn svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bubblePop {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            70% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .timestamp {
+            font-size: 11px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .message-item.me .timestamp {
+            text-align: right;
+            padding-right: 5px;
+        }
+
+        .message-item.you .timestamp {
+            text-align: left;
+            padding-left: 5px;
+        }
+
+        .status.f-online {
+            background-color: #42b72a !important;
+        }
+
+        .status.f-off {
+            background-color: #a0a0a0 !important;
+        }
+        
+    </style>
+
+    <div class="central-meta">
+        <div class="messages">
+            <h5 class="f-title"><i class="ti-bell"></i> پیام‌ها</h5>
+            <div class="message-box" style="display: flex; min-height: 550px;">
+
+                <ul class="peoples"
+                    style="width: 35%; border-left: 1px solid #e6ecf5; margin: 0; padding: 0; list-style: none; overflow-y: auto; max-height: 550px;">
+                    {% for room in rooms %}
+                        {% if room.user1 == request.user %}
+                            {% with room.user2 as opponent %}
+                                <li class="contact-item" data-room-id="{{ room.id }}"
+                                    data-username="{{ opponent.username }}"
+                                    style="padding: 12px 15px; border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background 0.2s;">
+                                    <div style="display: flex; align-items: center; text-decoration: none; color: #333;">
+                                        <figure style="margin: 0 10px 0 0; position: relative; width: 40px; height: 40px; flex-shrink: 0;">
+                                            <img src="
+                                                    {% if opponent.photo %}{{ opponent.photo.url }}{% else %}{% static 'images/images.png' %}{% endif %}"
+                                                 alt="{{ opponent.username }}"
+                                                 style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0; display: block;"
+                                                 onerror="this.src='{% static 'images/images.png' %}'">
+                                            <span class="status {% if opponent.is_online %}f-online{% else %}f-off{% endif %}"
+                                                  style="width: 12px; height: 12px; border-radius: 50%; position: absolute; bottom: 0; right: 0; border: 2px solid white;"></span>
+                                        </figure>
+                                        <div class="people-name" style="flex: 1; padding-right: 10px;">
+                                            <span style="font-size: 14px; font-weight: 500; display: block;">{{ opponent.get_full_name|default:opponent.username }}</span>
+                                            <span class="status-text"
+                                                  style="font-size: 12px; color: #999; display: block;">{% if opponent.is_online %}
+                                                آنلاین{% else %}آفلاین{% endif %}</span>
+                                        </div>
+                                    </div>
+                                </li>
+                            {% endwith %}
+                        {% else %}
+                            {% with room.user1 as opponent %}
+                                <li class="contact-item" data-room-id="{{ room.id }}"
+                                    data-username="{{ opponent.username }}"
+                                    style="padding: 12px 15px; border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background 0.2s;">
+                                    <div style="display: flex; align-items: center; text-decoration: none; color: #333;">
+                                        <figure style="margin: 0 10px 0 0; position: relative; width: 40px; height: 40px; flex-shrink: 0;">
+                                            <img src="
+                                                    {% if opponent.photo %}{{ opponent.photo.url }}{% else %}{% static 'images/images.png' %}{% endif %}"
+                                                 alt="{{ opponent.username }}"
+                                                 style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0; display: block;"
+                                                 onerror="this.src='{% static 'images/images.png' %}'">
+                                            <span class="status {% if opponent.is_online %}f-online{% else %}f-off{% endif %}"
+                                                  style="width: 12px; height: 12px; border-radius: 50%; position: absolute; bottom: 0; right: 0; border: 2px solid white;"></span>
+                                        </figure>
+                                        <div class="people-name" style="flex: 1; padding-right: 10px;">
+                                            <span style="font-size: 14px; font-weight: 500; display: block;">{{ opponent.get_full_name|default:opponent.username }}</span>
+                                            <span class="status-text"
+                                                  style="font-size: 12px; color: #999; display: block;">{% if opponent.is_online %}
+                                                آنلاین{% else %}آفلاین{% endif %}</span>
+                                        </div>
+                                    </div>
+                                </li>
+                            {% endwith %}
+                        {% endif %}
+                    {% empty %}
+                        <li style="padding: 20px; text-align: center; color: #999; font-size: 13px;">هنوز گفتگویی آغاز
+                            نشده است.
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <div class="peoples-mesg-box" id="active-chat-box"
+                     style="width: 65%; display: flex; flex-direction: column; justify-content: center; background: #fafafa; padding: 0;">
+                    <div class="conversation-head" id="chat-placeholder" style="text-align: center; width: 100%;">
+                        <h6 style="color: #888; font-size: 14px; margin: 0; padding: 20px;">یک مخاطب را انتخاب کنید</h6>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CURRENT_USERNAME = "{{ request.user.username }}";
+        const ACTIVE_ROOM_ID = "{{ active_room_id|default:'' }}";
+        const DEFAULT_AVATAR_URL = "{% static 'images/images.png' %}";
+        let chatSocket = null;
+
+        // تابع دریافت کوکی CSRF
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        function loadChat(roomId, opponentName, opponentAvatar, isOnline) {
+            const newUrl = `{% url 'chat:room_detail' 0 %}`.replace('0', roomId);
+            window.history.pushState({roomId: roomId}, '', newUrl);
+
+            document.querySelectorAll('.contact-item').forEach(i => i.style.background = 'transparent');
+            const targetItem = document.querySelector(`[data-room-id="${roomId}"]`);
+            if (targetItem) targetItem.style.background = '#f5f9fc';
+
+            const chatBox = document.getElementById('active-chat-box');
+            chatBox.style.justifyContent = 'space-between';
+            chatBox.style.background = '#fff';
+            chatBox.style.padding = '0';
+
+            const statusDotColor = isOnline ? '#42b72a' : '#a0a0a0';
+            const statusText = isOnline ? 'آنلاین' : 'آفلاین';
+
+            chatBox.innerHTML = `
+                <div class="conversation-head" style="padding: 15px 20px; border-bottom: 1px solid #e6ecf5; display: flex; align-items: center; justify-content: space-between;">
+                    <div style="display: flex; align-items: center;">
+                        <figure style="margin: 0 15px 0 0; position: relative; width: 40px; height: 40px; flex-shrink: 0;">
+                            <img src="${opponentAvatar}" alt="" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0;" onerror="this.src='${DEFAULT_AVATAR_URL}'">
+                            <span class="header-status-dot" style="width: 12px; height: 12px; background: ${statusDotColor}; border-radius: 50%; position: absolute; bottom: 0; right: 0; border: 2px solid white;"></span>
+                        </figure>
+                        <div style="padding-right: 10px;">
+                            <span style="font-size: 14px; font-weight: bold; display: block;">${opponentName}</span>
+                            <span class="header-status-text" style="font-size: 11px; color: #999;">${statusText}</span>
+                        </div>
+                    </div>
+                    <button onclick="deleteChatAjax(${roomId})" class="btn btn-sm text-danger" title="حذف چت" style="background: none; border: none; font-size: 16px; cursor: pointer;">
+                        <i class="fa fa-trash"></i>
+                    </button>
+                </div>
+
+                <div class="chat-messages-container" id="chatting-area">
+                    <li style="text-align:center; color:#aaa; font-size:12px;">در حال بارگذاری پیام‌ها...</li>
+                </div>
+
+                <div class="message-text-container" style="padding: 15px 20px; border-top: 1px solid #e6ecf5;">
+                    <form id="chat-form" style="display: flex; position: relative; gap: 10px;">
+                        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                        <textarea id="chat-input" placeholder="پیام خود را بنویسید..." style="flex: 1; max-height: 100px; padding: 10px 14px; border: 1px solid #e6ecf5; border-radius: 20px; resize: none; outline: none; font-size: 13px; font-family: inherit;"></textarea>
+                        <button type="submit" title="ارسال" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #088dcd 0%, #0a73b5 100%); border: none; color: white; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;"><i class="fa fa-paper-plane"></i></button>
+                    </form>
+                </div>
+            `;
+
+            const fetchUrl = "{% url 'chat:get_room_messages' 0 %}".replace('0', roomId);
+            fetch(fetchUrl)
+                .then(response => {
+                    if (!response.ok) throw new Error('Network response was not ok');
+                    return response.json();
+                })
+                .then(data => {
+                    const chattingArea = document.getElementById('chatting-area');
+                    chattingArea.innerHTML = '';
+
+                    if (data.messages.length === 0) {
+                        chattingArea.innerHTML = '<div style="text-align:center; color:#aaa; font-size:12px; padding: 20px;">هنوز پیامی در این گفتگو ارسال نشده است.</div>';
+                    } else {
+                        data.messages.forEach(msg => {
+                            const messageEl = createMessageElement(msg.sender, msg.text, msg.avatar, msg.created_at, msg.id);
+                            chattingArea.appendChild(messageEl);
+                        });
+                    }
+                    chattingArea.scrollTop = chattingArea.scrollHeight;
+                    setupChatWebSocket(roomId);
+                })
+                .catch(err => {
+                    console.error("خطا در بارگذاری پیام‌ها:", err);
+                    document.getElementById('chatting-area').innerHTML = '<div style="text-align:center; color:red; font-size:12px; padding: 20px;">خطا در دریافت اطلاعات</div>';
+                });
+        }
+
+        // ۱. تابع ساخت المان پیام (همراه با دکمه حذف)
+        function createMessageElement(sender, text, avatar, timestamp, messageId) {
+            const li = document.createElement('li');
+            li.className = `message-item ${sender === CURRENT_USERNAME ? 'me' : 'you'}`;
+            if (messageId) li.setAttribute('data-message-id', messageId);
+
+            const avatarImg = document.createElement('img');
+            avatarImg.className = 'message-avatar';
+            avatarImg.src = avatar || DEFAULT_AVATAR_URL;
+            avatarImg.alt = sender;
+            avatarImg.onerror = function () {
+                this.src = DEFAULT_AVATAR_URL;
+            };
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'message-bubble-wrapper';
+
+            const bubbleInner = document.createElement('div');
+            bubbleInner.className = 'message-bubble';
+            bubbleInner.textContent = text;
+
+            const time = document.createElement('div');
+            time.className = 'timestamp';
+            time.textContent = timestamp || new Date().toLocaleTimeString('fa-IR', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            wrapper.appendChild(bubbleInner);
+            wrapper.appendChild(time);
+
+            li.appendChild(avatarImg);
+            li.appendChild(wrapper);
+
+            // 👈 اضافه کردن دکمه سطل زباله فقط برای پیام‌های کاربر جاری
+           // 👈 اضافه کردن دکمه سطل زباله با آیکون SVG که صد در صد لود می‌شود
+            if (sender === CURRENT_USERNAME && messageId) {
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-msg-btn';
+                deleteBtn.title = 'حذف پیام';
+
+                // استفاده از SVG به جای fa-trash
+                deleteBtn.innerHTML = `
+                    <svg viewBox="0 0 24 24" style="width:16px; height:16px; fill:currentColor;">
+                        <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                    </svg>
+                `;
+
+                deleteBtn.onclick = function (e) {
+                    e.stopPropagation();
+                    deleteMessageAjax(messageId);
+                };
+                li.appendChild(deleteBtn);
+            }
+
+            return li;
+        }
+
+        // ۲. اصلاح تابع AJAX حذف چت (هدایت به صفحه اصلی پیام‌ها)
+        function deleteChatAjax(roomId) {
+            if (!confirm("با حذف این گفتگو، تمامی پیام‌ها پاک خواهند شد. آیا مطمئن هستید؟")) return;
+
+            const url = `{% url 'chat:delete_chat' 0 %}`.replace('0', roomId);
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'Content-Type': 'application/json'
+                }
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        // 👈 هدایت به صندوق پیام‌های اصلی به جای رفرش ساده
+                        window.location.href = "{% url 'chat:chat_inbox' %}";
+                    } else {
+                        alert('خطا در حذف گفتگو');
+                    }
+                })
+                .catch(err => console.error("Error deleting chat:", err));
+        }
+
+        function setupChatWebSocket(roomId) {
+            if (chatSocket !== null) {
+                chatSocket.close();
+            }
+
+            const wsStart = window.location.protocol === "https:" ? "wss://" : "ws://";
+            chatSocket = new WebSocket(wsStart + window.location.host + '/ws/chat/' + roomId + '/');
+
+            chatSocket.onmessage = function (e) {
+                const data = JSON.parse(e.data);
+
+                // ۱. بررسی اکشن حذف پیام
+                if (data.action === 'delete_message') {
+                    const targetLi = document.querySelector(`li[data-message-id="${data.message_id}"]`);
+                    if (targetLi) {
+                        targetLi.style.transition = "all 0.3s ease";
+                        targetLi.style.opacity = "0";
+                        targetLi.style.transform = "translateY(10px)";
+                        setTimeout(() => targetLi.remove(), 300);
+                    }
+                    return;
+                }
+
+                // ۲. دریافت پیام جدید
+                const chattingArea = document.getElementById('chatting-area');
+                const messageText = data.message || data.text || '';
+
+                const messageEl = createMessageElement(data.sender, messageText, data.avatar, data.timestamp, data.message_id);
+                chattingArea.appendChild(messageEl);
+                chattingArea.scrollTop = chattingArea.scrollHeight;
+            };
+
+            document.getElementById('chat-form').onsubmit = function (e) {
+                e.preventDefault();
+                const messageInput = document.getElementById('chat-input');
+                const message = messageInput.value.trim();
+
+                if (message !== "") {
+                    chatSocket.send(JSON.stringify({
+                        'message': message,
+                        'sender': CURRENT_USERNAME
+                    }));
+                    messageInput.value = '';
+                    messageInput.style.height = 'auto';
+                }
+            };
+        }
+
+        // تابع AJAX برای حذف یک پیام
+        // تابع AJAX برای حذف یک پیام
+        function deleteMessageAjax(messageId) {
+            if (!confirm("آیا از حذف این پیام مطمئن هستید؟")) return;
+
+            const url = `{% url 'chat:delete_message' 0 %}`.replace('0', messageId);
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'Content-Type': 'application/json'
+                }
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        // ۱. حذف پیام از DOM جاری
+                        const targetLi = document.querySelector(`li[data-message-id="${messageId}"]`);
+                        if (targetLi) {
+                            targetLi.style.transition = "all 0.3s ease";
+                            targetLi.style.opacity = "0";
+                            targetLi.style.transform = "translateY(10px)";
+                            setTimeout(() => targetLi.remove(), 300);
+                        }
+
+                        // ۲. اطلاع به سایرین از طریق وب‌سوکت
+                        if (chatSocket && chatSocket.readyState === WebSocket.OPEN) {
+                            chatSocket.send(JSON.stringify({
+                                'action': 'delete_message',
+                                'message_id': messageId
+                            }));
+                        }
+                    } else {
+                        alert('خطا در حذف پیام');
+                    }
+                })
+                .catch(err => console.error("Error deleting message:", err));
+        }
+
+
+        // کلیک روی مخاطبین جهت باز کردن چت
+        document.querySelectorAll('.contact-item').forEach(item => {
+            item.addEventListener('click', function () {
+                const roomId = this.getAttribute('data-room-id');
+                const opponentName = this.querySelector('.people-name span').innerText;
+                const opponentAvatar = this.querySelector('figure img').src;
+                const isOnline = this.querySelector('.status').classList.contains('f-online');
+
+                loadChat(roomId, opponentName, opponentAvatar, isOnline);
+            });
+        });
+
+        if (ACTIVE_ROOM_ID) {
+            const activeItem = document.querySelector(`[data-room-id="${ACTIVE_ROOM_ID}"]`);
+            if (activeItem) {
+                const roomId = activeItem.getAttribute('data-room-id');
+                const opponentName = activeItem.querySelector('.people-name span').innerText;
+                const opponentAvatar = activeItem.querySelector('figure img').src;
+                const isOnline = activeItem.querySelector('.status').classList.contains('f-online');
+
+                setTimeout(() => {
+                    loadChat(roomId, opponentName, opponentAvatar, isOnline);
+                }, 100);
+            }
+        }
+
+        // سوکت وضعیت آنلاین/آفلاین
+        const presenceSocket = new WebSocket(
+            (window.location.protocol === 'https:' ? 'wss://' : 'ws://')
+            + window.location.host + '/ws/presence/'
+        );
+
+        presenceSocket.onmessage = function (e) {
+            const data = JSON.parse(e.data);
+            const targetUsername = data.username;
+            const isOnline = data.is_online;
+
+            const contactItem = document.querySelector(`[data-username="${targetUsername}"]`);
+
+            if (contactItem) {
+                const statusBadge = contactItem.querySelector('.status');
+                const statusText = contactItem.querySelector('.status-text');
+
+                if (isOnline) {
+                    statusBadge.classList.remove('f-off');
+                    statusBadge.classList.add('f-online');
+                    if (statusText) statusText.textContent = "آنلاین";
+                } else {
+                    statusBadge.classList.remove('f-online');
+                    statusBadge.classList.add('f-off');
+                    if (statusText) statusText.textContent = "آفلاین";
+                }
+            }
+
+            const activeChatHeader = document.querySelector('.conversation-head');
+            if (activeChatHeader) {
+                const opponentItem = document.querySelector(`[data-username="${targetUsername}"]`);
+                if (opponentItem) {
+                    const opponentDisplayName = opponentItem.querySelector('.people-name span').innerText;
+                    const headerName = activeChatHeader.querySelector('span') ? activeChatHeader.querySelector('span').innerText : '';
+
+                    if (headerName === opponentDisplayName) {
+                        const headerStatusText = activeChatHeader.querySelector('.header-status-text');
+                        const headerStatusDot = activeChatHeader.querySelector('.header-status-dot');
+
+                        if (isOnline) {
+                            if (headerStatusText) headerStatusText.textContent = "آنلاین";
+                            if (headerStatusDot) headerStatusDot.style.background = "#42b72a";
+                        } else {
+                            if (headerStatusText) headerStatusText.textContent = "آفلاین";
+                            if (headerStatusDot) headerStatusDot.style.background = "#a0a0a0";
+                        }
+                    }
+                }
+            }
+        };
+
+        presenceSocket.onclose = function (e) {
+            console.log("اتصال سوکت وضعیت قطع شد.");
+        };
+    </script>
+{% endblock %}

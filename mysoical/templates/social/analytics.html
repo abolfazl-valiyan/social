@@ -1,0 +1,224 @@
+{% extends 'parent/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="analytics-dashboard" dir="rtl">
+  <style>
+    /* این بخش رنگ‌ها/فونت/رادیوس رو از master.css خودِ پروژه (تم Winku) کپی می‌کنه
+       تا داشبورد با بقیه‌ی سایت یکدست باشه. فونت yekan رو دوباره @font-face نکردم،
+       چون فرض شده از قبل تو master.css (که در base.html لود می‌شه) تعریف شده. */
+    .analytics-dashboard {
+      --ink: #424242;
+      --text: #545454;
+      --muted: #999999;
+      --border: #ede9e9;
+      --border-soft: #e1e8ed;
+      --card-bg: #fdfdfd;
+      --blue: #088dcd;
+      --green: #7fba00;
+      --orange: orange;
+      --red: #ff5f5f;
+      font-family: 'yekan', sans-serif;
+      color: var(--text);
+    }
+    .analytics-dashboard *,
+    .analytics-dashboard *::before,
+    .analytics-dashboard *::after { box-sizing: border-box; }
+
+    .analytics-dashboard .num {
+      unicode-bidi: isolate;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* عنوان بخش، با خط تاکیدی زیرش - دقیقاً بر اساس الگوی .f-title خودِ تم */
+    .analytics-dashboard .sec-title {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--ink);
+      margin: 0 0 22px;
+      padding-bottom: 13px;
+      position: relative;
+      display: inline-block;
+      width: 100%;
+    }
+    .analytics-dashboard .sec-title::before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 50px;
+      height: 2px;
+      background: var(--blue);
+    }
+
+    .analytics-dashboard .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      margin-bottom: 17px;
+    }
+    @media (max-width: 992px) {
+      .analytics-dashboard .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .analytics-dashboard .kpi-row { grid-template-columns: 1fr; }
+    }
+
+    .analytics-dashboard .kpi-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      border-right: 4px solid var(--blue);
+      padding: 18px 20px;
+      transition: box-shadow .15s ease;
+    }
+    .analytics-dashboard .kpi-card:hover { box-shadow: 0 8px 8px #e1e8ec; }
+    .analytics-dashboard .kpi-card.c-likes { border-right-color: var(--red); }
+    .analytics-dashboard .kpi-card.c-followers { border-right-color: var(--green); }
+    .analytics-dashboard .kpi-card.c-engagement { border-right-color: var(--orange); }
+    .analytics-dashboard .kpi-card.c-posts { border-right-color: var(--blue); }
+
+    .analytics-dashboard .kpi-top {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .analytics-dashboard .kpi-label { font-size: 13px; color: var(--muted); }
+    .analytics-dashboard .kpi-icon { font-size: 15px; }
+    .analytics-dashboard .c-likes .kpi-icon { color: var(--red); }
+    .analytics-dashboard .c-followers .kpi-icon { color: var(--green); }
+    .analytics-dashboard .c-engagement .kpi-icon { color: var(--orange); }
+    .analytics-dashboard .c-posts .kpi-icon { color: var(--blue); }
+    .analytics-dashboard .kpi-value { font-size: 26px; font-weight: bold; color: var(--ink); }
+
+    .analytics-dashboard .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 25px;
+      width: 100%;
+    }
+    .analytics-dashboard .chart-holder {
+      position: relative;
+      width: 100%;
+      height: 280px;
+    }
+
+    /* --- ریسپانسیو موبایل --- */
+    @media (max-width: 560px) {
+      .analytics-dashboard .sec-title { font-size: 15px; }
+      .analytics-dashboard .kpi-card { padding: 14px 16px; }
+      .analytics-dashboard .kpi-value { font-size: 22px; }
+      .analytics-dashboard .kpi-label { font-size: 12px; }
+      .analytics-dashboard .panel { padding: 16px; }
+      .analytics-dashboard .chart-holder { height: 220px; }
+    }
+  </style>
+
+
+  <div class="kpi-row">
+    <div class="kpi-card c-likes">
+      <div class="kpi-top">
+        <span class="kpi-label">کل لایک‌های دریافتی</span>
+        <i class="fa fa-heart kpi-icon"></i>
+      </div>
+      <div class="kpi-value num">{{ total_likes }}</div>
+    </div>
+
+    <div class="kpi-card c-followers">
+      <div class="kpi-top">
+        <span class="kpi-label">دنبال‌کنندگان</span>
+        <i class="fa fa-users kpi-icon"></i>
+      </div>
+      <div class="kpi-value num">{{ followers_count }}</div>
+    </div>
+
+    <div class="kpi-card c-engagement">
+      <div class="kpi-top">
+        <span class="kpi-label">نرخ تعامل</span>
+        <i class="fa fa-bolt kpi-icon"></i>
+      </div>
+      <div class="kpi-value num">{{ engagement_rate }}%</div>
+    </div>
+
+    <div class="kpi-card c-posts">
+      <div class="kpi-top">
+        <span class="kpi-label">کل پست‌ها</span>
+        <i class="fa fa-pencil-square-o kpi-icon"></i>
+      </div>
+      <div class="kpi-value num">{{ total_posts }}</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="sec-title" style="font-size:15px; margin-bottom:18px;">روند فعالیت شما در ماه‌های اخیر</div>
+    <div class="chart-holder">
+      <canvas id="activityChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const canvas = document.getElementById('activityChart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    // دریافت آرایه‌ها از جنگو با استفاده از فیلتر safe برای تبدیل به آرایه جاوااسکریپتی
+    const labelsData = {{ chart_months|safe }};
+    const countsData = {{ chart_post_counts|safe }};
+
+    const gradient = ctx.createLinearGradient(0, 0, 0, 250);
+    gradient.addColorStop(0, 'rgba(8, 141, 205, 0.2)');
+    gradient.addColorStop(1, 'rgba(8, 141, 205, 0)');
+
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labelsData,
+        datasets: [{
+          label: 'تعداد پست‌های منتشر شده',
+          data: countsData,
+          backgroundColor: gradient,
+          borderColor: '#088dcd',
+          borderWidth: 3,
+          pointBackgroundColor: '#088dcd',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          tension: 0.35,
+          fill: true
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            rtl: true,
+            titleFont: { family: 'yekan' },
+            bodyFont: { family: 'yekan' },
+            backgroundColor: '#373b3f',
+            padding: 10,
+            cornerRadius: 4
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { stepSize: 1, font: { family: 'yekan' } },
+            grid: { color: '#f1f1f1' }
+          },
+          x: {
+            ticks: { font: { family: 'yekan' } },
+            grid: { display: false }
+          }
+        }
+      }
+    });
+  });
+</script>
+{% endblock %}

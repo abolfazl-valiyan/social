@@ -1,0 +1,82 @@
+{% extends "parent/base.html" %}
+{% load static %}
+{% load thumbnail %}
+
+{% block title %}User Detail{% endblock %}
+
+{% block content %}
+    <p>{{ user.get_full_name }}</p>
+
+    <!-- دکمه فالو -->
+    <button id="follow-btn"
+            data-id="{{ user.id }}"
+            class="{% if request.user in user.followers.all %}following{% else %}not-following{% endif %}">
+        {% if request.user in user.followers.all %}Unfollow{% else %}Follow{% endif %}
+    </button>
+
+    <!-- نمایش عکس کاربر -->
+    {% if user.photo %}
+        <a href="{{ user.photo.url }}">
+            <img src="{% thumbnail user.photo 200x0 quality=80 %}">
+        </a>
+    {% else %}
+        <img src="{% static 'images/profile/avatar' %}">
+    {% endif %}
+
+    <p>Bio: {{ user.bio }}</p>
+    <p>Job: {{ user.job }}</p>
+    <p>Date of Birth: {{ user.date_of_birth }}</p>
+
+    <!-- نمایش تعداد فالوورها -->
+    <div class="follow-stats">
+        <span id="followers-count">{{ user.followers.count }}</span> follower{{ user.followers.count|pluralize }}
+        <span id="following-count">{{ user.following.count }}</span> following{{ user.following.count|pluralize }}
+    </div>
+
+    <!-- AJAX -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function() {
+    $('#follow-btn').click(function(e) {
+        e.preventDefault();
+        var button = $(this);
+        var userId = button.data('id');
+
+        $.ajax({
+            url: '{% url "social:user_follow" %}',
+            type: 'POST',
+            data: {
+                'id': userId,
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            dataType: 'json',
+            success: function(data) {
+                if (data.error) {
+                    alert(data.error);
+                } else {
+                    // تغییر متن و کلاس دکمه
+                    if (data.follow) {
+                        button.text('Unfollow');
+                        button.removeClass('not-following').addClass('following');
+                    } else {
+                        button.text('Follow');
+                        button.removeClass('following').addClass('not-following');
+                    }
+
+                    // بروزرسانی تعداد فالوورها و فالوئینگ‌ها
+                    $('#followers-count').text(data.followers_count);  // تعداد فالوورها برای پروفایل موردنظر
+                    $('#following-count').text(data.following_count);  // تعداد فالوئینگ‌های درخواست‌دهنده
+                }
+            },
+            error: function(xhr, status, error) {
+                alert('Request failed: ' + error);
+                console.error(xhr.responseText);
+            }
+        });
+    });
+});
+
+    </script>
+
+
+{% endblock %}

@@ -1,0 +1,234 @@
+{% extends 'parent/base.html' %}
+{% load static %}
+
+{% block top %}
+
+    <section>
+        <div class="feature-photo">
+            <figure>{% if profile_user.background_image %}
+                <img class="cover-image" src="{{ profile_user.background_image.url }}"
+                     style="width: 1766px; height: 350px;" alt=""
+                >
+            {% else %}
+                <img src="{% static 'images/Social_media_banners_intro1.jpeg' %}" style="width: 1766px; height: 350px;"
+                     alt="">
+            {% endif %}
+            </figure>
+            <div class="add-btn">
+                <span id="follower-count">{{ profile_user.followers.count }} دنبال کننده</span>
+
+                {% if request.user != profile_user %}
+                    <a href="#" title="" id="follow-button" data-url="{% url 'social:user_follow' %}" data-id="{{ profile_user.id }}" class="btn-follow">
+                        {% if request.user in profile_user.followers.all %}
+                            آنفالو کردن
+                        {% else %}
+                            فالو کردن
+                        {% endif %}
+                    </a>
+                {% endif %}
+            </div>
+            {% if is_me %}
+                <form class="edit-phto">
+                    {% csrf_token %} <i class="fa fa-camera-retro"></i>
+                    <label class="fileContainer">
+                        ویرایش عکس کاور
+                        <input type="file" id="upload-cover" data-url="{% url 'social:upload_images' %}" accept="image/*"/>
+                    </label>
+                </form>
+            {% endif %}
+            <div class="container-fluid">
+                <div class="row merged">
+                    <div class="col-lg-2 col-sm-3">
+                        <div class="user-avatar">
+                            <figure>
+                                {% if profile_user.photo %}
+                                    <img class="avatar-image" src="{{ profile_user.photo.url }}"
+                                         style="width: 170px; height: 170px"
+                                         alt="Profile Avatar"
+                                    >
+                                {% else %}
+                                    <img src="{% static 'images/images.png' %}" style="width: 170px; height: 170px"
+                                         alt="Default Avatar">
+                                {% endif %}
+                                {% if is_me %}
+                                    <form class="edit-phto">
+                                        {% csrf_token %} <i class="fa fa-camera-retro"></i>
+                                        <label class="fileContainer">
+                                            ویرایش عکس پروفایل
+                                            <input type="file" id="upload-avatar" data-url="{% url 'social:upload_images' %}" accept="image/*"/>
+                                        </label>
+                                    </form>
+                                {% endif %}
+                            </figure>
+                        </div>
+                    </div>
+                    <div class="col-lg-10 col-sm-9">
+                        <div class="timeline-info">
+                            <ul>
+                                <li class="admin-name">
+                                    <h5>{{ profile_user.get_full_name|default:profile_user.username }}</h5>
+                                </li>
+                                <li>
+                                    <a class="" href="{% url 'social:profile' profile_user.username %}" title=""
+                                       data-ripple="">پست ها</a>
+                                    <a class="" href="{% url 'social:followers_list' profile_user.username %}" title=""
+                                       data-ripple=""> دنبال کنندگان</a>
+                                    <a class="" href="{% url 'social:following_list' profile_user.username %}" title=""
+                                       data-ripple=""> دنبال شوندگان</a>
+                                    <a class="active" href="{% url 'social:profile_about' profile_user.username %}"
+                                       title=""
+                                       data-ripple=""> درباره </a>
+                                    {% if is_me %}
+                                        <a class="" href="{% url 'social:edit_user' profile_user.username %}"
+                                           title="" data-ripple=""> ویرایش </a>
+                                        <a class="" href="{% url 'social:show_saved' profile_user.username  %}"
+                                           title="" data-ripple=""> پست های سیو شده </a>
+                                    {% endif %}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section><!-- top area -->
+{% endblock %}
+{% block content %}
+    <section>
+
+        <div class="central-meta">
+            <div class="about">
+                <div class="personal">
+                    <h5 class="f-title"><i class="ti-info-alt"></i> اطلاعات شخصی </h5>
+                    <p>
+                        {{ profile_user.bio }}
+                    </p>
+                </div>
+                <div class="d-flex flex-row mt-2">
+                    <ul class="nav nav-tabs nav-tabs--vertical nav-tabs--left">
+                        <li class="nav-item">
+                            <a href="#basic" class="nav-link active" data-toggle="tab"> اطلاعات
+                                اصلی</a>
+                        </li>
+
+                        {#                        <li class="nav-item">#}
+                        {#                            <a href="#interest" class="nav-link" data-toggle="tab"> علایق </a>#}
+                        {#                        </li>#}
+
+                    </ul>
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="basic">
+                            <ul class="basics">
+                                <li><i class="ti-user"></i>{{ profile_user.get_full_name|default:"ثبت نشده" }} </li>
+                                <li><i class="ti-calendar"></i>{{ profile_user.date_of_birth|default:"ثبت نشده " }}</li>
+
+                                <li><i class="ti-briefcase"></i>{{ profile_user.job|default:"ثبت نشده " }}</li>
+                                <li dir="ltr"><i
+                                        class="ti-mobile"></i>{{ profile_user.phone_number|default:"ثبت نشده" }}</li>
+                                <li><i class="ti-email"></i><a>{{ profile_user.email|default:"ثبت نشده " }}</a></li>
+                            </ul>
+                        </div>
+
+
+                        {#                        <div class="tab-pane fade" id="interest" role="tabpanel">#}
+                        {#                            <ul class="basics">#}
+                        {#                                <li> فوتبال</li>#}
+                        {#                                <li> اینترنت</li>#}
+                        {#                                <li> عکاسی</li>#}
+                        {#                            </ul>#}
+                        {#                        </div>#}
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+{#    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>#}
+{#    <script>#}
+{#        $(document).ready(function () {#}
+{##}
+{#            $('#follow-button').on('click', function (e) {#}
+{#                e.preventDefault();#}
+{#                var btn = $(this);#}
+{#                var userId = btn.data('id');#}
+{##}
+{#                $.post('{% url "social:user_follow" %}', {#}
+{#                    id: userId,#}
+{#                    csrfmiddlewaretoken: '{{ csrf_token }}'#}
+{#                }, function (data) {#}
+{#                    if (data.follow !== undefined) {#}
+{#                        // آپدیت متن دکمه بر اساس خروجی ویو#}
+{#                        if (data.follow) {#}
+{#                            btn.text('آنفالو کردن');#}
+{#                        } else {#}
+{#                            btn.text('فالو کردن');#}
+{#                        }#}
+{##}
+{#                        // آپدیت تعداد دنبال‌کنندگان#}
+{#                        $('#follower-count').text(data.followers_count + ' دنبال کننده');#}
+{#                    } else if (data.error) {#}
+{#                        alert(data.error);#}
+{#                    }#}
+{#                }).fail(function () {#}
+{#                    alert('خطا در برقراری ارتباط با سرور');#}
+{#                });#}
+{#            });#}
+{#            // ================= آپلود کاور =================#}
+{#            $('#upload-cover').on('change', function () {#}
+{#                let file = this.files[0];#}
+{#                if (!file) return;#}
+{##}
+{#                let formData = new FormData();#}
+{#                formData.append('background_image', file);#}
+{#                formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');#}
+{##}
+{#                $.ajax({#}
+{#                    url: "{% url 'social:upload_images' %}",#}
+{#                    type: "POST",#}
+{#                    data: formData,#}
+{#                    contentType: false,#}
+{#                    processData: false,#}
+{#                    success: function (data) {#}
+{#                        if (data.status === 'success') {#}
+{#                            $('.cover-image').attr('src', data.url + '?' + new Date().getTime());#}
+{#                        } else {#}
+{#                            alert('خطا در آپلود کاور');#}
+{#                        }#}
+{#                    },#}
+{#                    error: function () {#}
+{#                        alert('خطا در ارتباط با سرور');#}
+{#                    }#}
+{#                });#}
+{#            });#}
+{##}
+{#            // ================= آپلود آواتار =================#}
+{#            $('#upload-avatar').on('change', function () {#}
+{#                let file = this.files[0];#}
+{#                if (!file) return;#}
+{##}
+{#                let formData = new FormData();#}
+{#                formData.append('photo', file);#}
+{#                formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');#}
+{##}
+{#                $.ajax({#}
+{#                    url: "{% url 'social:upload_images' %}",#}
+{#                    type: "POST",#}
+{#                    data: formData,#}
+{#                    contentType: false,#}
+{#                    processData: false,#}
+{#                    success: function (data) {#}
+{#                        if (data.status === 'success') {#}
+{#                            $('.user-avatar img').attr('src', data.url + '?' + new Date().getTime());#}
+{#                        } else {#}
+{#                            alert('خطا در آپلود آواتار');#}
+{#                        }#}
+{#                    },#}
+{#                    error: function () {#}
+{#                        alert('خطا در ارتباط با سرور');#}
+{#                    }#}
+{#                });#}
+{#            });#}
+{#        });#}
+{#    </script>#}
+{% endblock %}

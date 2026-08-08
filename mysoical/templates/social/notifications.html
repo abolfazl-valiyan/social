@@ -1,0 +1,262 @@
+{% extends 'parent/base.html' %}
+{% load static %}
+{% load jformat %}
+
+{% block title %} اعلان‌ها | وینکو {% endblock %}
+
+{% block head %}
+    <style>
+        .noti-box {
+            padding: 20px;
+        }
+
+        .noti-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #f0f2f5;
+            padding-bottom: 15px;
+        }
+
+        .noti-section-title {
+            font-size: 13px;
+            color: #888;
+            font-weight: bold;
+            margin: 20px 0 10px 0;
+        }
+
+        .noti-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .noti-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            border-radius: 10px;
+            background: #fff;
+            margin-bottom: 10px;
+            transition: background 0.2s, transform 0.2s;
+            border: 1px solid #f0f2f5;
+        }
+
+        .noti-item:hover {
+            background: #f9f9f9;
+            transform: translateY(-1px);
+        }
+
+        .noti-item.unread {
+            background: #f0f7ff;
+            border-right: 4px solid #1877f2;
+        }
+
+        .noti-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .noti-avatar-container {
+            position: relative;
+        }
+
+        .noti-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .noti-badge {
+            position: absolute;
+            bottom: -2px;
+            left: -2px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 11px;
+            border: 2px solid #fff;
+        }
+
+        .noti-badge.like {
+            background: #ff3b30;
+        }
+
+        .noti-badge.comment {
+            background: #45bd62;
+        }
+
+        .noti-badge.follow {
+            background: #1877f2;
+        }
+
+        .noti-text {
+            font-size: 14px;
+            color: #050505;
+            line-height: 1.5;
+        }
+
+        .noti-text a {
+            font-weight: bold;
+            color: #000;
+            text-decoration: none;
+        }
+
+        .noti-text a:hover {
+            color: #1877f2;
+        }
+
+        .noti-time {
+            display: block;
+            font-size: 12px;
+            color: #65676b;
+            margin-top: 4px;
+        }
+
+        .noti-right img {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        .mark-all-btn {
+            font-size: 13px;
+            color: #1877f2;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .mark-all-btn:hover {
+            text-decoration: underline;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="central-meta">
+        <div class="noti-box">
+
+            <div class="noti-title">
+                <div style="display: flex; align-items: center; gap: 10px; flex-grow: 1;">
+                    <i class="fa fa-bell" style="color: #ff9800; font-size: 22px;"></i>
+                    <span>اعلان‌های شما</span>
+                </div>
+                {% if has_unread %}
+                    <button class="mark-all-btn" id="mark-all-read">خوانده شده همه</button>
+                {% endif %}
+            </div>
+
+            <ul class="noti-list" id="notifications-wrapper">
+                {% for notification in notifications %}
+
+                    <li class="noti-item {% if not notification.is_read %}unread{% endif %}"
+                        data-id="{{ notification.id }}">
+
+                        <div class="noti-left">
+                            <div class="noti-avatar-container">
+                                {% if notification.sender.photo %}
+                                    <img src="{{ notification.sender.photo.url }}" class="noti-avatar" alt="">
+                                {% else %}
+                                    <img src="{% static 'images/images.png' %}" class="noti-avatar" alt="">
+                                {% endif %}
+
+                                {% if notification.type == 'like' %}
+                                    <span class="noti-badge like"><i class="fa fa-heart"></i></span>
+                                {% elif notification.type == 'comment' %}
+                                    <span class="noti-badge comment"><i class="fa fa-comment"></i></span>
+                                {% elif notification.type == 'follow' %}
+                                    <span class="noti-badge follow"><i class="fa fa-user-plus"></i></span>
+                                {% endif %}
+                            </div>
+
+                            <div class="noti-text">
+                                <a href="{{ notification.sender.get_absolute_url }}">{{ notification.sender.get_full_name|default:notification.sender.username }}</a>
+
+                                {% if notification.type == 'like' %}
+                                    پست شما را لایک کرد.
+                                {% elif notification.type == 'comment' %}
+                                    برای پست شما نظر گذاشت: "{{ notification.comment_excerpt|truncatechars:30 }}"
+                                {% elif notification.type == 'follow' %}
+                                    شما را دنبال کرد.
+                                {% endif %}
+
+                                <span class="noti-time">{{ notification.created|timesince }} پیش</span>
+                            </div>
+                        </div>
+
+                        {% if notification.post and notification.post.images.first %}
+                            <div class="noti-right">
+                                <a href="{{ notification.post.get_absolute_url }}">
+                                    <img src="{{ notification.post.images.first.image_file.url }}" alt="">
+                                </a>
+                            </div>
+                        {% endif %}
+
+                    </li>
+
+                {% empty %}
+                    <div style="text-align: center; padding: 50px 0;">
+                        <i class="fa fa-bell-slash" style="font-size: 50px; color: #ddd; margin-bottom: 15px;"></i>
+                        <p style="color: #888; font-size: 14px;">هنوز هیچ اعلانی دریافت نکرده‌اید.</p>
+                    </div>
+                {% endfor %}
+            </ul>
+
+        </div>
+    </div>
+
+    <script>
+        // خوانده شدن تکی اعلان هنگام کلیک
+        document.querySelectorAll('.noti-item.unread').forEach(item => {
+            item.addEventListener('click', function () {
+                const notiId = this.getAttribute('data-id');
+                const element = this;
+
+                $.ajax({
+                    url: "{% url 'social:mark_notification_read' %}",
+                    method: 'POST',
+                    data: {
+                        'notification_id': notiId,
+                        'csrfmiddlewaretoken': '{{ csrf_token }}'
+                    },
+                    success: function (response) {
+                        if (response.status === 'success') {
+                            element.classList.remove('unread');
+                        }
+                    }
+                });
+            });
+        });
+
+        // خوانده شدن همه به صورت یکجا
+        $('#mark-all-read').on('click', function () {
+            $.ajax({
+                url: "{% url 'social:mark_all_notifications_read' %}",
+                method: 'POST',
+                data: {
+                    'csrfmiddlewaretoken': '{{ csrf_token }}'
+                },
+                success: function (response) {
+                    if (response.status === 'success') {
+                        $('.noti-item').removeClass('unread');
+                        $('#mark-all-read').fadeOut(200);
+                    }
+                }
+            });
+        });
+    </script>
+{% endblock %}

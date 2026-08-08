@@ -1,0 +1,179 @@
+{#<aside class="sidebar static">#}
+{#    <div class="widget friend-list">#}
+{#        <h4 class="widget-title">دوستان</h4>#}
+{#        <div id="searchDir"></div>#}
+{#        <ul id="people-list" class="friendz-list">#}
+{#            <li>#}
+{#                <figure>#}
+{#                    <img src="images/resources/friend-avatar.jpg" alt="">#}
+{#                    <span class="status f-online"></span>#}
+{#                </figure>#}
+{#                <div class="friendz-meta">#}
+{#                    <a href="time-line.html">بابک کمالی</a>#}
+{#                    <i><a href="#">babak-k@gmail.com</a></i>#}
+{#                </div>#}
+{#            </li>#}
+{#            <!-- بقیه liها را همان‌طور نگه دارید، تکراری‌ها را حذف کردم برای اختصار -->#}
+{#            <li>#}
+{#                <figure>#}
+{#                    <img src="images/resources/friend-avatar2.jpg" alt="">#}
+{#                    <span class="status f-away"></span>#}
+{#                </figure>#}
+{#                <div class="friendz-meta">#}
+{#                    <a href="time-line.html">سارا علوی</a>#}
+{#                    <i><a href="#">sara@gmail.com</a></i>#}
+{#                </div>#}
+{#            </li>#}
+{#            <!-- ... ادامه لیست ... -->#}
+{#        </ul>#}
+{#        <div class="chat-box">#}
+{#            <div class="chat-head">#}
+{#                <span class="status f-online"></span>#}
+{#                <h6>بابک کمالی</h6>#}
+{#                <div class="more">#}
+{#                    <span><i class="ti-more-alt"></i></span>#}
+{#                    <span class="close-mesage"><i class="ti-close"></i></span>#}
+{#                </div>#}
+{#            </div>#}
+{#            <div class="chat-list">#}
+{#                <ul>#}
+{#                    <li class="me">#}
+{#                        <div class="chat-thumb"><img src="images/resources/chatlist1.jpg" alt=""></div>#}
+{#                        <div class="notification-event">#}
+{#                            <span class="chat-message-item">سلام حمید! لطفاً یاد باشه که برای فردا غذا بگیری! هدیه‌ها با منه و حامدم قراره نوشیدنی‌ها رو بگیره</span>#}
+{#                            <span class="notification-date"><time datetime="2004-07-24T18:18" class="entry-date updated">دیروز در 8:10 شب</time></span>#}
+{#                        </div>#}
+{#                    </li>#}
+{#                    <!-- بقیه پیام‌ها ... -->#}
+{#                </ul>#}
+{#                <form class="text-box">#}
+{#                    <textarea placeholder="چیزی تایپ کن ..."></textarea>#}
+{#                    <div class="add-smiles">#}
+{#                        <span title="add icon" class="em em-expressionless"></span>#}
+{#                    </div>#}
+{#                    <div class="smiles-bunch">#}
+{#                        <!-- ایموجی‌ها ... -->#}
+{#                    </div>#}
+{#                    <button type="submit"></button>#}
+{#                </form>#}
+{#            </div>#}
+{#        </div>#}
+{#    </div>#}
+{#</aside>#}
+{% load static %}
+<head>
+    <style>
+        /* تنظیم ابعاد و موقعیت کادر عکس */
+        .friendz-list li figure {
+            position: relative;
+            width: 45px; /* می‌تونی این سایز رو بسته به قالب بزرگ‌تر یا کوچک‌تر کنی */
+            height: 45px;
+            margin: 0; /* حذف حاشیه‌های اضافی */
+            display: inline-block;
+            flex-shrink: 0; /* جلوگیری از مچاله شدن عکس در سایزهای کوچک */
+        }
+
+        /* گرد کردن و برش دقیق خود تصویر */
+        .friendz-list li figure img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* این دستور باعث میشه عکس دفرمه نشه و قشنگ وسط دایره جا بیفته */
+            border-radius: 50%; /* تبدیل به دایره کامل */
+            display: block;
+        }
+
+        /* تنظیم دقیق جایگاه چراغ وضعیت (آنلاین/آفلاین) روی عکس */
+        .friendz-list li figure .status {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            border: 2px solid #fff; /* یه حاشیه سفید ظریف که چراغ رو از عکس جدا کنه */
+            border-radius: 50%;
+            z-index: 2;
+        }
+    </style>
+</head>
+<aside class="sidebar static">
+    <div class="widget friend-list">
+        <h4 class="widget-title">دوستان آنلاین</h4>
+        <div id="searchDir"></div>
+
+        <ul id="people-list" class="friendz-list">
+            {% for friend in sidebar_friends %}
+                <li data-username="{{ friend.username }}">
+                    <figure>
+                        {% if friend.photo %}
+                            <img src="{{ friend.photo.url }}" alt="{{ friend.username }}">
+                        {% else %}
+                            <img src="{% static 'images/images.png' %}" alt="{{ friend.username }}">
+                        {% endif %}
+                        <span class="status f-online"></span>
+                    </figure>
+                    <div class="friendz-meta">
+                        <a href="{{ friend.get_absolute_url }}">
+                            {% if friend.get_full_name %}
+                                {{ friend.get_full_name }}
+                            {% else %}
+                                {{ friend.username }}
+                            {% endif %}
+                        </a>
+                        <i><a>{{ friend.email }}</a></i>
+                    </div>
+                </li>
+            {% empty %}
+                <li id="no-online-friends" style="padding: 10px; color: #888; text-align: center;">
+                    هیچ دوستی آنلاین نیست
+                </li>
+            {% endfor %}
+        </ul>
+
+
+    </div>
+</aside>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const wsScheme = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+        const presenceSocket = new WebSocket(wsScheme + window.location.host + '/ws/presence/');
+
+        presenceSocket.onmessage = function (e) {
+            const data = JSON.parse(e.data);
+            const targetUsername = data.username;
+            const isOnline = data.is_online;
+
+            const peopleList = document.getElementById('people-list');
+            const friendItem = document.querySelector(`#people-list [data-username="${targetUsername}"]`);
+
+            if (isOnline) {
+                // اگر شخصی که فالو کرده‌اید تازه آنلاین شود،
+                // چون عکس و اطلاعاتش از سمت سرور رندر نشده، نیاز به رفرش یا ساخت المان دارد.
+                // در سیستم‌های چت معمولا در این حالت استاتوس آپدیت می‌شود.
+                if (friendItem) {
+                    const statusBadge = friendItem.querySelector('.status');
+                    if (statusBadge) {
+                        statusBadge.classList.remove('f-off', 'f-away');
+                        statusBadge.classList.add('f-online');
+                    }
+                }
+            } else {
+                // 👈 اگر شخص آفلاین شد، او را کاملاً از لیست حذف کن
+                if (friendItem) {
+                    friendItem.remove();
+
+                    // بررسی اینکه آیا بعد از رفتن این شخص، لیست کاملاً خالی شده است؟
+                    const remainingFriends = peopleList.querySelectorAll('li[data-username]');
+                    if (remainingFriends.length === 0) {
+                        // نمایش پیام "هیچ دوستی آنلاین نیست"
+                        const noOnlineMsg = document.getElementById('no-online-friends');
+                        if (!noOnlineMsg) {
+                            peopleList.innerHTML = '<li id="no-online-friends" style="padding: 10px; color: #888; text-align: center;">هیچ دوستی آنلاین نیست</li>';
+                        }
+                    }
+                }
+            }
+        };
+
+        presenceSocket.onclose = function (e) {
+            console.log("اتصال سوکت وضعیت در لیست دوستان قطع شد.");
+        };
+    });
+</script>

@@ -1,0 +1,16 @@
+{% extends "parent/base.html" %}
+{% load static %}
+{% load thumbnail %}
+{% block title %}users{% endblock %}
+{% block content %}
+    {% for user in users %}
+        {% if user.photo %}
+            <a href="{{ user.get_absolute_url }}">
+                <img src="{% thumbnail user.photo 150x0 quality=90 %}" style="width: 150px">
+            </a>
+        {% else %}
+            <img src="{% static 'images/profile/avatar' %}" style="width: 150px">
+        {% endif %}
+        <a href="{{ user.get_absolute_url }}">{{ user.username }}</a>
+    {% endfor %}
+{% endblock %}

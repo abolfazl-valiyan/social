@@ -1,0 +1,161 @@
+{#{% extends 'parent/base_blog.html' %}#}
+{#{% load static %}#}
+{#{% block content %}#}
+{##}
+{#    <section>#}
+{#        <div class="gap ext-bottom">#}
+{#            <div class="container">#}
+{#                <div class="row">#}
+{#                    <div class="offset-lg-1 col-lg-10">#}
+{#                        <div class="detail-page">#}
+{#                            <div class="detail-top">#}
+{#                                <img src="images/resources/blog-detailfull.jpg" alt="">#}
+{##}
+{#                            </div>#}
+{#                            <div class="detail-meta">#}
+{#                                <h2> مایکروسافت سرفیس لپ‌تاپ استودیو با طراحی کاملا جدید معرفی شد</h2>#}
+{##}
+{#                                <div class="post-time">#}
+{#                                    <div class="author-thumb">#}
+{#                                        <img src="images/resources/chatlist2.jpg" alt="">#}
+{#                                        <span><a href="#" title=""> توسط دانیال</a></span>#}
+{#                                    </div>#}
+{#                                    <span class="post-date">#}
+{#										<i class="fa fa-calendar"></i>#}
+{#										<a title="" href="#">12  مهر 1400</a>#}
+{#                                        </span>#}
+{#                                </div>#}
+{#                                <p>#}
+{#                                    مایکروسافت ساعاتی قبل جانشین سری سرفیس بوک را با نام سرفیس لپ‌تاپ استودیو#}
+{#                                    رونمایی کرد. نمایشگر این لپ‌تاپ دیگر جدا نمی‌شود ولی کاربران به راحتی می‌توانند#}
+{#                                    آن را تبدیل به تبلت کنند که البته مایکروسافت برای این حالت از اصطلاح استودیو#}
+{#                                    استفاده می‌کند.#}
+{#                                </p>#}
+{#                                <blockquote>#}
+{#                                    <p>#}
+{#                                        “لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با استفاده از#}
+{#                                        طراحان گرافیک است. چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که#}
+{#                                        لازم است ”#}
+{#                                    </p>#}
+{#                                </blockquote>#}
+{#                                <p>#}
+{#                                    لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با استفاده از طراحان#}
+{#                                    گرافیک است. چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است و#}
+{#                                    برای شرایط فعلی تکنولوژی مورد نیاز و کاربردهای متنوع با هدف بهبود ابزارهای#}
+{#                                    کاربردی می باشد.#}
+{#                                </p>#}
+{#                                <figure class="alignright">#}
+{#                                    <img src="images/resources/blog-detail2.jpg" alt="">#}
+{#                                </figure>#}
+{#                                <p>#}
+{#                                    لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با استفاده از طراحان#}
+{#                                    گرافیک است.#}
+{#                                </p>#}
+{#                                <ul>#}
+{#                                    <li>شرایط فعلی تکنولوژی مورد نیاز و کاربردهای متنوع</li>#}
+{#                                    <li>با هدف بهبود ابزارهای کاربردی</li>#}
+{#                                    <li>بمایکروسافت برای این حالت از اصطلاح استودیو استفاده میکند</li>#}
+{#                                    <li>شرایط فعلی تکنولوژی مورد نیاز</li>#}
+{#                                    <li>کاربران به راحتی می‌توانند آن را تبدیل به تبلت کنند</li>#}
+{#                                    <li>ایپسوم متن ساختگی با تولید سادگی نامفهوم</li>#}
+{#                                </ul>#}
+{#                                <div class="tag-n-cat">#}
+{#                                    <div class="tags">#}
+{#                                        <span><i class="fa fa-filter"></i> دسته بندی های پست: </span>#}
+{#                                        <a href="#" title=""> اخبار </a>#}
+{#                                        <a href="#" title=""> ایده ها </a>#}
+{#                                        <a href="#" title=""> مجموعه </a>#}
+{#                                        <a href="#" title=""> انحصاری </a>#}
+{#                                        <a href="#" title=""> ویژگی ها </a>#}
+{#                                    </div>#}
+{#                                </div>#}
+{##}
+{##}
+{#                            </div>#}
+{#                        </div>#}
+{#                    </div>#}
+{#                </div>#}
+{#            </div>#}
+{#        </div>#}
+{#    </section>#}
+{##}
+{##}
+{#{% endblock %}#}
+{% extends 'parent/base_blog.html' %}
+{% load static %}
+{% load jformat %}
+
+{% block content %}
+
+    <section>
+        <div class="gap ext-bottom">
+            <div class="container">
+                <div class="row">
+                    <div class="offset-lg-1 col-lg-10">
+                        <div class="detail-page">
+
+                            <div class="detail-top"
+                                 style="width: 100%; height: 480px; overflow: hidden; border-radius: 10px; margin-bottom: 25px;">
+                                {% if post.image %}
+                                    <img src="{{ post.image.url }}" alt="{{ post.title }}"
+                                         style="width: 100%; height: 100%; object-fit: cover; object-position: center;">
+                                {% else %}
+                                    <img src="{% static 'images/blog-detailfull.jpg' %}"
+                                         alt="{{ post.title }}"
+                                         style="width: 100%; height: 100%; object-fit: cover; object-position: center;">
+                                {% endif %}
+                            </div>
+
+                            <div class="detail-meta">
+                                <h2>{{ post.title }}</h2>
+
+                                <div class="post-time">
+                                    <div class="author-thumb">
+                                        {% if post.author.photo %}
+                                            <img style="width: 45px; height: 45px; border-radius: 50%; object-fit: cover;"
+                                                 src="{{ post.author.photo.url }}"
+                                                 alt="{{ post.author.username }}">
+                                        {% else %}
+                                            <img style="width: 45px; height: 45px; border-radius: 50%; object-fit: cover;"
+                                                 src="{% static 'images/images.png' %}"
+                                                 alt="تصویر پیش‌فرض">
+                                        {% endif %}
+                                        <span>
+                                            <a href="{{ post.author.get_absolute_url }}" title="">
+                                                توسط
+                                                {% if post.author.get_full_name %}
+                                                    {{ post.author.get_full_name }}
+                                                {% else %}
+                                                    {{ post.author.username }}
+                                                {% endif %}
+                                            </a>
+                                        </span>
+                                    </div>
+                                    <span class="post-date">
+                                        <i class="fa fa-calendar"></i>
+                                        <a title="">
+                                            {{ post.created|jformat:"%Y/%m/%d" }}</a>
+                                    </span>
+                                </div>
+
+                                {{ post.description|linebreaks }}
+
+                                <div class="tag-n-cat">
+                                    <div class="tags">
+                                        <span><i class="fa fa-filter"></i> دسته‌بندی پست: </span>
+                                        {% if post.category %}
+                                            <a href="#" title="">{{ post.category.title }}</a>
+                                        {% else %}
+                                            <span>بدون دسته‌بندی</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+{% endblock %}

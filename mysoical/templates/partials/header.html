@@ -1,0 +1,609 @@
+{#<div class="theme-layout">#}
+{#    <div class="postoverlay"></div>#}
+{#    <div class="responsive-header">#}
+{#        <div class="mh-head first Sticky">#}
+{#          <span class="mh-btns-left">#}
+{#             <a class="" href="#menu"><i class="fa fa-align-justify"></i></a>#}
+{#          </span>#}
+{#            <span class="mh-text">#}
+{#             <a href="newsfeed.html" title=""><img src="images/logo2.png" alt=""></a>#}
+{#          </span>#}
+{#            <span class="mh-btns-right">#}
+{#             <a class="fa fa-sliders" href="#shoppingbag"></a>#}
+{#          </span>#}
+{#        </div>#}
+{#        <div class="mh-head second">#}
+{#            <form class="mh-form">#}
+{#                <input placeholder="دنبال چی میگردی  ... ؟!"/>#}
+{#                <a href="#" class="fa fa-search"></a>#}
+{#            </form>#}
+{#        </div>#}
+{#        <nav id="menu" class="res-menu">#}
+{##}
+{#        </nav>#}
+{#    </div><!-- responsive header -->#}
+{#</div>#}
+{#{% load static %}#}
+{#<style>#}
+{#    @media (max-width: 991px) {#}
+{##}
+{#        .topbar {#}
+{#            display: flex !important;#}
+{#            flex-direction: column;#}
+{#            align-items: center;#}
+{#            padding: 15px;#}
+{#            height: auto;#}
+{#        }#}
+{##}
+{#        /* لوگو */#}
+{#        .logo {#}
+{#            width: 100%;#}
+{#            text-align: center;#}
+{#            margin-bottom: 15px;#}
+{#        }#}
+{##}
+{#        .logo img {#}
+{#            max-height: 60px;#}
+{#            width: auto;#}
+{#        }#}
+{##}
+{#        /* بخش اصلی */#}
+{#        .top-area {#}
+{#            width: 100%;#}
+{#            display: flex;#}
+{#            flex-direction: column;#}
+{#            align-items: center;#}
+{#            gap: 15px;#}
+{#        }#}
+{##}
+{#        /* منو */#}
+{#        .main-menu {#}
+{#            width: 100%;#}
+{#            display: flex;#}
+{#            flex-direction: column;#}
+{#            align-items: center;#}
+{#            gap: 0;#}
+{#            padding: 0;#}
+{#            margin: 0;#}
+{#        }#}
+{##}
+{#        .main-menu li {#}
+{#            width: 100%;#}
+{#            list-style: none;#}
+{#            text-align: center;#}
+{#            border-bottom: 1px solid #eee;#}
+{#        }#}
+{##}
+{#        .main-menu li:last-child {#}
+{#            border-bottom: none;#}
+{#        }#}
+{##}
+{#        .main-menu li a {#}
+{#            display: block;#}
+{#            width: 100%;#}
+{#            padding: 14px 10px;#}
+{#            font-size: 16px;#}
+{#        }#}
+{##}
+{#        /* سرچ */#}
+{#        .setting-area {#}
+{#            width: 100%;#}
+{#            margin: 0;#}
+{#            padding: 0;#}
+{#        }#}
+{##}
+{#        .search-wrapper {#}
+{#            width: 100%;#}
+{#        }#}
+{##}
+{#        /* مخفی شدن دکمه سرچ */#}
+{#        .search-btn {#}
+{#            display: none;#}
+{#        }#}
+{##}
+{#        /* نمایش دائمی فرم */#}
+{#        .searched {#}
+{#            position: static;#}
+{#            display: block;#}
+{#            width: 100%;#}
+{#            opacity: 1;#}
+{#            visibility: visible;#}
+{#            transform: none;#}
+{#            box-shadow: none;#}
+{#            background: none;#}
+{#        }#}
+{##}
+{#        .form-search {#}
+{#            width: 100%;#}
+{#        }#}
+{##}
+{#        .form-search input {#}
+{#            width: 100%;#}
+{#            padding-right: 50px;#}
+{#            box-sizing: border-box;#}
+{#        }#}
+{##}
+{#        .form-search button {#}
+{#            position: absolute;#}
+{#            right: 15px;#}
+{#            top: 50%;#}
+{#            transform: translateY(-50%);#}
+{##}
+{#            width: auto !important;#}
+{#            height: auto !important;#}
+{##}
+{#            padding: 0 !important;#}
+{#            margin: 0 !important;#}
+{##}
+{#            border: none;#}
+{#            background: none;#}
+{##}
+{#            z-index: 999;#}
+{#        }#}
+{##}
+{#    }#}
+{#</style>#}
+{#<div class="responsive-header">#}
+{##}
+{#    <div class="mh-head first Sticky">#}
+{#        <span class="mh-btns-left">#}
+{#            <a class="mh-menu-btn" href="javascript:void(0)">#}
+{#                <i class="fa fa-align-justify"></i>#}
+{#            </a>#}
+{#        </span>#}
+{##}
+{#        <span class="mh-text">#}
+{#            <a href="{% url 'social:home' %}">#}
+{#                <img src="{% static 'images/logo2.png' %}" alt="لوگو">#}
+{#            </a>#}
+{#        </span>#}
+{#    </div>#}
+{##}
+{#    <div class="mh-head second">#}
+{#        <form method="GET" action="{% url 'social:search' %}" class="mh-form">#}
+{##}
+{#            <input#}
+{#                    type="text"#}
+{#                    name="query"#}
+{#                    placeholder="دنبال چی میگردی ... ؟!"#}
+{#                    value="{{ request.GET.query|default:'' }}"#}
+{#            >#}
+{##}
+{#            <button type="submit">#}
+{#                <i class="fa fa-search"></i>#}
+{#            </button>#}
+{##}
+{#        </form>#}
+{#    </div>#}
+{##}
+{#    <nav id="menu" class="res-menu">#}
+{#        <ul>#}
+{#            <li>#}
+{#                <a href="{% url 'social:home' %}">#}
+{#                    خانه#}
+{#                </a>#}
+{#            </li>#}
+{##}
+{#            <li>#}
+{#                <a href="#">#}
+{#                    تایم لاین#}
+{#                </a>#}
+{#            </li>#}
+{##}
+{#            <li>#}
+{#                <a href="#">#}
+{#                    تنظیمات حساب#}
+{#                </a>#}
+{#            </li>#}
+{#        </ul>#}
+{#    </nav>#}
+{##}
+{#</div>#}
+{##}
+{##}
+{#<div class="topbar stick">#}
+{##}
+{#    <div class="logo">#}
+{#        <a href="{% url 'social:home' %}">#}
+{#            <img#}
+{#                    src="{% static 'images/istockphoto-939322282-612x612-Picsart-BackgroundRemover.jpg' %}"#}
+{#                    alt="لوگو"#}
+{#            >#}
+{#        </a>#}
+{#    </div>#}
+{##}
+{#    <div class="top-area">#}
+{##}
+{#        <ul class="main-menu">#}
+{##}
+{#            <li>#}
+{#                <a href="{% url 'social:home' %}">#}
+{#                    خانه#}
+{#                </a>#}
+{#            </li>#}
+{##}
+{#            <li>#}
+{#                <a href="#">#}
+{#                    تایم لاین#}
+{#                </a>#}
+{#            </li>#}
+{##}
+{#            <li>#}
+{#                <a href="#">#}
+{#                    تنظیمات حساب#}
+{#                </a>#}
+{#            </li>#}
+{##}
+{#        </ul>#}
+{##}
+{#        <ul class="setting-area">#}
+{##}
+{#            <li class="search-wrapper">#}
+{##}
+{#                <a href="#" class="search-btn">#}
+{#                    <i class="ti-search"></i>#}
+{#                </a>#}
+{##}
+{#                <div class="searched">#}
+{##}
+{#                    <form method="GET" class="form-search" action="{% url 'social:search' %}">#}
+{##}
+{#                        <input#}
+{#                                type="text"#}
+{#                                name="query"#}
+{#                                placeholder="دنبال چی میگردی ... ؟!"#}
+{#                                value="{{ request.GET.query|default:'' }}"#}
+{#                        >#}
+{##}
+{##}
+{#                        <button type="submit">#}
+{#                            <i class="ti-search"></i>#}
+{#                        </button>#}
+{##}
+{#                    </form>#}
+{##}
+{#                </div>#}
+{##}
+{#            </li>#}
+{##}
+{#        </ul>#}
+{##}
+{#    </div>#}
+{##}
+{#</div>#}
+{#<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>#}
+{#<script>#}
+{#    $(function () {#}
+{##}
+{#        $('.search-btn').on('click', function (e) {#}
+{#            e.preventDefault();#}
+{##}
+{#            $('.searched').not(#}
+{#                $(this).siblings('.searched')#}
+{#            ).removeClass('active');#}
+{##}
+{#            $(this)#}
+{#                .siblings('.searched')#}
+{#                .toggleClass('active');#}
+{#        });#}
+{##}
+{#        $(document).on('click', function (e) {#}
+{##}
+{#            if (!$(e.target).closest('.search-wrapper').length) {#}
+{#                $('.searched').removeClass('active');#}
+{#            }#}
+{##}
+{#        });#}
+{##}
+{#        $('.mh-menu-btn').on('click', function () {#}
+{##}
+{#            $('#menu').slideToggle(300);#}
+{##}
+{#        });#}
+{##}
+{#    });#}
+{#</script>#}
+{% load static %}
+
+<style>
+    /* ==========================================================================
+   بخش استایل‌های عمومی و راست‌چین قالب (بدون تداخل)
+   ========================================================================== */
+    footer {
+        direction: rtl;
+    }
+
+    ol {
+        padding-right: 0;
+    }
+
+    .rtl {
+        direction: rtl;
+        text-align: right;
+    }
+
+    /* اصلاح چیدمان منوی اصلی دسکتاپ */
+    .topbar {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: center;
+        direction: rtl;
+        padding: 10px 20px;
+        position: relative;
+    }
+
+    .topbar .logo {
+        width: 120px;
+        display: flex;
+        align-items: center;
+    }
+
+    .logo img {
+        max-height: 55px;
+        width: auto;
+    }
+
+    .topbar .top-area {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        direction: rtl;
+    }
+
+    .top-area > ul.main-menu {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .top-area > ul.main-menu > li a {
+        font-weight: bold;
+        color: #333;
+    }
+
+    .setting-area {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        align-items: center;
+    }
+
+    /* ==========================================================================
+       بخش سرچ (حل باگ بیرون‌زدگی سفیدی سمت راست و محدوده کلیک دکمه)
+       ========================================================================== */
+    .search-wrapper {
+        position: relative;
+    }
+
+    /* حل باگ بیرون زدگی: تنظیم پوزیشن پاپ‌آپ سرچ کاملاً متناسب با منوی دسکتاپ */
+    .searched {
+        position: absolute;
+        top: 50px;
+        left: 0; /* تغییر از right به left برای جلوگیری از بیرون زدن لایه سفید از سمت راست صفحه */
+        right: auto;
+        width: 300px;
+        background: #fff;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, .15);
+        border-radius: 4px;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(10px);
+        transition: all .3s ease;
+        z-index: 9999;
+    }
+
+    .searched.active {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    .form-search {
+        position: relative;
+        width: 100%;
+    }
+
+    /* پدینگ راست ۱۵ و چپ ۵۰ برای هماهنگی با دکمه سمت چپ و متن راست‌چین */
+    .form-search input {
+        width: 100%;
+        padding: 12px 15px 12px 50px;
+        text-align: right;
+        border: 1px solid #e1e1e1;
+        border-radius: 4px;
+        box-sizing: border-box;
+        font-size: 14px;
+        background: #fff;
+    }
+
+    /* تنظیم دقیق دکمه سرچ دسکتاپ بدون اورلپ کردن روی کل فرم */
+    .form-search button {
+        position: absolute;
+        left: 5px;
+        right: auto;
+        top: 50%;
+        transform: translateY(-50%);
+        border: none;
+        background: none;
+        width: 40px;
+        height: 100%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #555;
+        z-index: 2;
+    }
+
+    /* ==========================================================================
+       بخش ریسپانسیو هدر دسکتاپ برای موبایل (ساختار اختصاصی شما)
+       ========================================================================== */
+    @media (max-width: 991px) {
+        .topbar {
+            flex-direction: column !important;
+            align-items: center !important;
+            padding: 15px !important;
+            height: auto !important;
+        }
+
+        /* لوگو در مرکز */
+        {#.topbar .logo {#}
+        {#    width: 100% !important;#}
+        {#    text-align: center !important;#}
+        {#    justify-content: center !important;#}
+        {#    margin-bottom: 15px !important;#}
+        {#}#}
+
+        {#.logo img {#}
+        {#    max-height: 50px !important;#}
+        {#}#}
+
+        /* بخش اصلی منو و ابزارها به صورت عمودی */
+        .topbar .top-area {
+            width: 100% !important;
+            flex-direction: column !important;
+            gap: 15px !important;
+        }
+
+        /* منو موبایل شما به صورت لیست زیر هم */
+        .top-area > ul.main-menu {
+            width: 100% !important;
+            flex-direction: column !important;
+            gap: 0 !important;
+            padding: 0 !important;
+        }
+
+        .top-area > ul.main-menu li {
+            width: 100% !important;
+            text-align: center !important;
+            border-bottom: 1px solid #eee !important;
+        }
+
+        .top-area > ul.main-menu li:last-child {
+            border-bottom: none !important;
+        }
+
+        .top-area > ul.main-menu li a {
+            display: block !important;
+            padding: 12px 10px !important;
+            font-size: 15px !important;
+        }
+
+        /* فیکس کردن نمایش سرچ در موبایل */
+        .setting-area {
+            width: 100% !important;
+            justify-content: center !important;
+        }
+
+        .search-wrapper {
+            width: 100% !important;
+        }
+
+        /* دکمه ذره‌بین بازکننده در موبایل مخفی و فرم همیشه باز باشد */
+        .search-btn {
+            display: none !important;
+        }
+
+        /* اصلاح رفتار لایه سفید در حالت موبایل (تخت شدن و حذف سایه دسکتاپ) */
+        .searched {
+            position: relative !important;
+            top: auto !important;
+            left: auto !important;
+            width: 100% !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+            transform: none !important;
+            box-shadow: none !important;
+            background: transparent !important;
+            padding: 0 !important;
+        }
+
+        .form-search {
+            background: #f7f7f7 !important;
+            border-radius: 4px !important;
+            border: 1px solid #e1e1e1 !important;
+        }
+
+        .form-search input {
+            background: transparent !important;
+            height: 45px !important;
+            padding: 0 15px 0 50px !important;
+        }
+
+        .form-search button {
+            left: 0 !important;
+            width: 45px !important;
+            height: 45px !important;
+        }
+    }
+
+    .f-title {
+        direction: rtl;
+        text-align: right;
+    }
+
+    .f-title i {
+        margin-left: 8px;
+        margin-right: 0;
+    }
+</style>
+
+<div class="topbar stick">
+    <div class="logo">
+        <a href="{% url 'social:home' %}">
+            <img src="{% static 'images/istockphoto-939322282-612x612-Picsart-BackgroundRemover.jpg' %}" alt="لوگو"
+                 style="width: 200px;  object-fit: contain;">
+        </a>
+    </div>
+
+    <div class="top-area">
+        <ul class="main-menu">
+            <li><a href="{% url 'social:home' %}">خانه</a></li>
+            <li><a href="{% url 'social:notifications_list' %}"> نوتیفیکشن ها </a></li>
+            <li><a href="{% url 'blog:post_list' %}">بلاگ</a></li>
+            <li><a href="{% url 'social:contact' %}">ارتباط با ما </a></li>
+        </ul>
+
+        <ul class="setting-area">
+            <li class="search-wrapper">
+                <a href="#" class="search-btn">
+                    <i class="ti-search"></i>
+                </a>
+                <div class="searched">
+                    <form method="GET" class="form-search" action="{% url 'social:search' %}">
+                        <input
+                                type="text"
+                                name="query"
+                                placeholder="دنبال چی میگردی ... ؟!"
+                                value="{{ request.GET.query|default:'' }}"
+                        >
+                        <button type="submit">
+                            <i class="ti-search"></i>
+                        </button>
+                    </form>
+                </div>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+    $(function () {
+        // باز و بسته شدن سرچ در نسخه دسکتاپ
+        $('.search-btn').on('click', function (e) {
+            e.preventDefault();
+            $(this).siblings('.searched').toggleClass('active');
+        });
+
+        // بسته شدن باکس سرچ دسکتاپ با کلیک روی فضای خالی صفحه
+        $(document).on('click', function (e) {
+            if (!$(e.target).closest('.search-wrapper').length) {
+                $('.searched').removeClass('active');
+            }
+        });
+    });
+</script>

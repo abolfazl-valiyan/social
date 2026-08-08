@@ -1,0 +1,439 @@
+{#{% extends "parent/base.html" %}#}
+{#{% block title %}saved post{% endblock %}#}
+{#{% block content %}#}
+{#    <h2>پست های سیو شده</h2>#}
+{#    {% for i in saved_posts %}#}
+{#                <a href="{{ i.get_absolute_url }}">{{ i.Description|truncatewords:20|linebreaks }}</a>#}
+{#        <p>Published at {{ i.created }} by {{ i.auther }}</p>#}
+{#        <p>Tags:#}
+{#            {% for tag in i.tags.all %}#}
+{#                <a href="{% url 'social:posts_by_tag' tag.slug %}">{{ tag.name }}</a>#}
+{#                <img class="img" src="{{ i.images.first.image_file.url }}" alt="{{ post.images.first.title }}">#}
+{#                {% if not forloop.last %}, {% endif %}#}
+{#            {% endfor %}#}
+{#        </p>#}
+{#        <hr>#}
+{#    {% endfor %}#}
+{#{% endblock %}#}
+{##}
+
+{% extends 'parent/base.html' %}
+{% load static %}
+{% load jformat %}
+
+{% block top %}
+
+    <section>
+        <div class="feature-photo">
+            <figure>{% if profile_user.background_image %}
+                <img class="cover-image" src="{{ profile_user.background_image.url }}"
+                     style="width: 1766px; height: 350px;" alt=""
+                >
+            {% else %}
+                <img src="{% static 'images/Social_media_banners_intro1.jpeg' %}" style="width: 1766px; height: 350px;"
+                     alt="">
+            {% endif %}
+            </figure>
+            <div class="add-btn">
+                <span id="follower-count">{{ profile_user.followers.count }} دنبال کننده</span>
+
+                {% if request.user != profile_user %}
+                    <a href="#" title="" id="follow-button" data-id="{{ profile_user.id }}" class="btn-follow">
+                        {% if request.user in profile_user.followers.all %}
+                            آنفالو کردن
+                        {% else %}
+                            فالو کردن
+                        {% endif %}
+                    </a>
+                {% endif %}
+            </div>
+            {% if is_me %}
+                <form class="edit-phto">
+                    {% csrf_token %} <i class="fa fa-camera-retro"></i>
+                    <label class="fileContainer">
+                        ویرایش عکس کاور
+                        <input type="file" id="upload-cover" data-url="{% url 'social:upload_images' %}"
+                               accept="image/*"/>
+                    </label>
+                </form>
+            {% endif %}
+            <div class="container-fluid">
+                <div class="row merged">
+                    <div class="col-lg-2 col-sm-3">
+                        <div class="user-avatar">
+                            <figure>
+                                {% if profile_user.photo %}
+                                    <img class="avatar-image" src="{{ profile_user.photo.url }}"
+                                         style="width: 170px; height: 170px"
+                                         alt="Profile Avatar"
+                                    >
+                                {% else %}
+                                    <img src="{% static 'images/images.png' %}" style="width: 170px; height: 170px"
+                                         alt="Default Avatar">
+                                {% endif %}
+                                {% if is_me %}
+                                    <form class="edit-phto">
+                                        {% csrf_token %} <i class="fa fa-camera-retro"></i>
+                                        <label class="fileContainer">
+                                            ویرایش عکس پروفایل
+                                            <input type="file" id="upload-avatar"
+                                                   data-url="{% url 'social:upload_images' %}" accept="image/*"/>
+                                        </label>
+                                    </form>
+                                {% endif %}
+                            </figure>
+                        </div>
+                    </div>
+                    <div class="col-lg-10 col-sm-9">
+                        <div class="timeline-info">
+                            <ul>
+                                <li class="admin-name">
+                                    <h5>{{ profile_user.get_full_name|default:profile_user.username }}</h5>
+                                </li>
+                                <li>
+                                    <a class="" href="{% url 'social:profile' profile_user.username %}" title=""
+                                       data-ripple="">پست ها</a>
+                                    <a class="" href="{% url 'social:followers_list' profile_user.username %}" title=""
+                                       data-ripple=""> دنبال کنندگان</a>
+                                    <a class="" href="{% url 'social:following_list' profile_user.username %}"
+                                       title=""
+                                       data-ripple=""> دنبال شوندگان</a>
+                                    <a class="" href="{% url 'social:profile_about' profile_user.username %}" title=""
+                                       data-ripple=""> درباره </a>
+                                    {% if is_me %}
+                                        <a class="" href="{% url 'social:edit_user' profile_user.username %}"
+                                           title="" data-ripple=""> ویرایش </a>
+                                        <a class="active" href="{% url 'social:show_saved' profile_user.username %}"
+                                           title="" data-ripple=""> پست های سیو شده </a>
+                                    {% endif %}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section><!-- top area -->
+{% endblock %}
+{% block content %}
+    <div class="central-meta"
+         style="border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; padding: 15px;">
+        <h5 class="f-title" style="margin: 0; direction: rtl; text-align: right; font-size: 15px;">
+            <i class="fa fa-bookmark" style="color: #000; margin-left: 8px;"></i> لیست پست‌های ذخیره شده من
+        </h5>
+    </div>
+
+    <div class="loadMore" id="post-list">
+        {% for post in saved_posts %}
+            <div class="central-meta item post-card-box" id="post-card-{{ post.id }}">
+                <div class="user-post">
+                    <div class="friend-info">
+                        <figure>
+                            {% if post.auther.photo %}
+                                <img style="width: 45px; height: 45px;" src="{{ post.auther.photo.url }}" alt="">
+                            {% else %}
+                                <img src="{% static 'images/images.png' %}" alt="">
+                            {% endif %}
+                        </figure>
+                        <div class="friend-name">
+                            <ins>
+                                <a href="{{ post.auther.get_absolute_url }}">{{ post.auther.get_full_name|default:post.auther.username }}</a>
+                            </ins>
+                            <span>انتشار: {{ post.created|jformat:"%Y/%m/%d" }}</span>
+                        </div>
+
+                        <div class="post-meta">
+                            {% if post.images.all %}
+                                <div class="post-slider"
+                                     style="position: relative; width: 100%; overflow: hidden; border-radius: 8px;">
+
+                                    <!-- عکس‌ها -->
+                                    <div class="slides-wrapper" id="slider-{{ post.id }}"
+                                         style="display: flex; transition: transform 0.3s ease; width: 100%;">
+                                        {% for image in post.images.all %}
+                                            <a href="{{ post.get_absolute_url }}" class="post-text-link"
+                                               style="flex: 0 0 100%; min-width: 100%;">
+                                                <img src="{{ image.image_file.url }}" alt=""
+                                                     style="width:100%; height: 300px; object-fit: cover; display: block;">
+                                            </a>
+                                        {% endfor %}
+                                    </div>
+
+                                    {% if post.images.count > 1 %}
+                                        <!-- دکمه قبلی -->
+                                        <button class="slider-btn" data-post-id="{{ post.id }}" data-direction="-1"
+                                                style="position:absolute; top:50%; right:10px; transform:translateY(-50%); background:rgba(0,0,0,0.5); color:white; border:none; border-radius:50%; width:35px; height:35px; cursor:pointer; font-size:16px; z-index:5;">
+                                            ‹
+                                        </button>
+                                        <!-- دکمه بعدی -->
+                                        <button class="slider-btn" data-post-id="{{ post.id }}" data-direction="1"
+                                                style="position:absolute; top:50%; left:10px; transform:translateY(-50%); background:rgba(0,0,0,0.5); color:white; border:none; border-radius:50%; width:35px; height:35px; cursor:pointer; font-size:16px; z-index:5;">
+                                            ›
+                                        </button>
+                                        <!-- شماره عکس -->
+                                        <div id="counter-{{ post.id }}"
+                                             style="position:absolute; bottom:10px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.5); color:white; padding:3px 10px; border-radius:10px; font-size:12px;">
+                                            1 / {{ post.images.count }}
+                                        </div>
+                                    {% endif %}
+
+                                </div>
+                            {% endif %}
+                            {% if post.videos.first %}
+                                <video controls
+                                       style="width:100%; height: 300px; object-fit: cover; border-radius:8px; margin-top: 8px;">
+                                    <source src="{{ post.videos.first.video_file.url }}" type="video/mp4">
+                                </video>
+                            {% endif %}
+
+                            <div class="description">
+                                <a href="{{ post.get_absolute_url }}" class="post-text-link">
+                                    <p>{{ post.Description|linebreaks }}</p>
+                                </a>
+                            </div>
+
+                            <div class="we-video-info">
+                                <ul>
+                                    <li>
+                                    <span class="save-btn" data-post-id="{{ post.id }}"
+                                          data-url="{% url 'social:save_post' %}"
+                                          style="cursor: pointer; margin-left: -10px; display: inline-flex; align-items: center;"
+                                          title="ذخیره پست">
+                                        <i class="fa-bookmark {% if request.user in post.saved_by.all %}fa-solid saved{% else %}fa-regular{% endif %}"
+                                           style="{% if request.user in post.saved_by.all %}color: #000000;{% endif %} font-size: 16px;"></i>
+                                        <ins class="saves-count">{% if request.user in post.saved_by.all %}{% else %}{% endif %}</ins>
+                                    </span>
+                                    </li>
+                                    <li><span class="comment"><i class="fa fa-comments-o"></i><ins>{{ post.comments.count }}</ins></span>
+                                    </li>
+                                    <li>
+                                        <span class="like-btn" data-post-id="{{ post.id }}"
+                                              data-url="{% url 'social:like_post' %}" style="cursor: pointer;">
+                                            <i class="fa-heart {% if request.user in post.likes.all %}fa-solid liked{% else %}fa-regular{% endif %}"
+                                               style="{% if request.user in post.likes.all %}color: #ff3b30;{% endif %} font-size: 16px;"></i>
+                                            <ins class="likes-count">{{ post.likes.count }}</ins>
+                                        </span>
+                                    </li>
+                                    <li class="social-media">
+                                        <div class="menu">
+                                            <div class="btn trigger"><i class="fa fa-share-alt"></i></div>
+                                            <div class="rotater">
+                                                <div class="btn btn-icon"><a href="#"><i class="fa fa-facebook"></i></a>
+                                                </div>
+                                            </div>
+                                            <div class="rotater">
+                                                <div class="btn btn-icon"><a href="#"><i class="fa fa-twitter"></i></a>
+                                                </div>
+                                            </div>
+                                            <div class="rotater">
+                                                <div class="btn btn-icon"><a href="#"><i
+                                                        class="fa fa-instagram"></i></a></div>
+                                            </div>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div class="description">
+                                <p>
+                                    {% for tag in post.tags.all %}
+                                        <a href="{% url 'social:posts_by_tag' tag.slug %}">#{{ tag.name }}</a>
+                                        {% if not forloop.last %}, {% endif %}
+                                    {% endfor %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="coment-area">
+                        <ul class="we-comet" id="comments-list-{{ post.id }}">
+                            <!-- کامنت‌های قبلی (اختیاری) -->
+                            {% for comment in post.comments.all|slice:":3" %} <!-- فقط 3 تا آخر نشون بده -->
+                                <li>
+                                    <div class="comet-avatar">
+                                        {% if comment.user.photo %}
+                                            <img src="{{ comment.user.photo.url }}" alt=""
+                                                 style="width: 35px; height: 35px; object-fit: cover;">
+                                        {% else %}
+                                            <img src="{% static 'images/images.png' %}" alt=""
+                                                 style="width: 35px; height: 35px; object-fit: cover;">
+                                        {% endif %}
+                                    </div>
+                                    <div class="we-comment">
+                                        <div class="coment-head">
+                                            <h5><a href="{{ comment.user.get_absolute_url }}"
+                                                   title="">{{ comment.user.get_full_name|default:comment.user.username }}</a>
+                                            </h5>
+                                            <span>{{ comment.created|timesince }} پیش</span>
+                                        </div>
+                                        <p>{{ comment.body }}</p>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                            <!-- لینک نظرات بیشتر (اگر بیشتر از 3 تا بود) -->
+                            {% if post.comments.count > 3 %}
+                                <li><a href="{{ post.get_absolute_url }}" title="" class="showmore underline">نظرات
+                                    بیشتر</a></li>
+                            {% endif %}
+                            <!-- فرم کامنت -->
+                            <li class="post-comment">
+                                <div class="comet-avatar">
+                                    {% if request.user.photo %}
+                                        <img src="{{ request.user.photo.url }}" alt=""
+                                             style="width: 35px; height: 35px; object-fit: cover;">
+                                    {% else %}
+                                        <img src="{% static 'images/images.png' %}" alt=""
+                                             style="width: 35px; height: 35px; object-fit: cover;">
+                                    {% endif %}
+                                </div>
+                                <div class="post-comt-box">
+                                    <form class="comment-form" data-post-id="{{ post.id }}"
+                                          data-url="{% url 'social:post_comments' post.id %}">
+                                        {% csrf_token %}
+                                        <textarea placeholder="نظرت رو بفرس..." name="body"></textarea>
+
+                                        <div class="smiles-bunch">
+                                            <i class="em em---1"></i><i class="em em-smiley"></i><i
+                                                class="em em-anguished"></i>
+                                            <i class="em em-laughing"></i><i class="em em-angry"></i><i
+                                                class="em em-astonished"></i>
+                                            <i class="em em-blush"></i><i class="em em-disappointed"></i><i
+                                                class="em em-worried"></i>
+                                            <i class="em em-kissing_heart"></i><i class="em em-rage"></i><i
+                                                class="em em-stuck_out_tongue"></i>
+                                        </div>
+                                        <button type="submit" class="plain-send-icon">
+                                            <i class="fa-solid fa-paper-plane"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="central-meta item text-center p-5">
+                <p class="text-muted">هنوز هیچ پستی را ذخیره نکرده‌اید.</p>
+            </div>
+        {% endfor %}
+
+    </div>
+    {% if saved_posts.has_next %}
+        <div class="text-center lodmore">
+            <button id="load-more" class="btn-view btn-load-more"></button>
+        </div>
+    {% endif %}
+    {#    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>#}
+    {#    <script>#}
+    {#        $('.comment-form').on('submit', function (e) {#}
+    {#            e.preventDefault();#}
+    {#            const form = $(this);#}
+    {#            const postId = form.data('post-id');#}
+    {#            const textarea = form.find('textarea');#}
+    {#            const body = textarea.val().trim();#}
+    {#            if (!body) {#}
+    {#                alert('کامنت نمی‌تونه خالی باشه!');#}
+    {#                return;#}
+    {#            }#}
+    {#            $.ajax({#}
+    {#                url: "{% url 'social:post_comments' 0 %}".replace('0', postId),#}
+    {#                method: 'POST',#}
+    {#                data: form.serialize(),#}
+    {#                success: function (response) {#}
+    {#                    if (response.status === 'success') {#}
+    {#                        const username = response.comment.user;#}
+    {#                        const avatar = response.comment.avatar;#}
+    {#                        const commentBody = response.comment.body;#}
+    {#                        const newComment = `#}
+    {#                    <li>#}
+    {#                        <div class="comet-avatar">#}
+    {#                            <img src="${avatar}" alt="" style="width: 35px; height: 35px; object-fit: cover; border-radius: 50%;">#}
+    {#                        </div>#}
+    {#                        <div class="we-comment">#}
+    {#                            <div class="coment-head">#}
+    {#                                    <h5><a href="#" title="">${username}</a></h5>#}
+    {#                                <span>همین الان</span>#}
+    {#                            </div>#}
+    {#                            <p>${commentBody.replace(/\n/g, '<br>')}</p>#}
+    {#                        </div>#}
+    {#                    </li>`;#}
+    {#                        form.closest('li.post-comment').before(newComment);#}
+    {#                        textarea.val('');#}
+    {#                        form.closest('.we-comet').find('.showmore').remove();#}
+    {#                    } else {#}
+    {#                        alert('خطا: ' + response.message);#}
+    {#                    }#}
+    {#                },#}
+    {#                error: function (xhr) {#}
+    {#                    alert('خطا در ارسال کامنت! وضعیت: ' + xhr.status);#}
+    {#                }#}
+    {#            });#}
+    {#        });#}
+    {##}
+    {#        // اسکریپت لایک آژاکس#}
+    {#        $('.like-btn').on('click', function (e) {#}
+    {#            e.preventDefault();#}
+    {#            const btn = $(this);#}
+    {#            const postId = btn.data('post-id');#}
+    {#            const heartIcon = btn.find('i');#}
+    {#            const likesCountIns = btn.find('.likes-count');#}
+    {##}
+    {#            $.ajax({#}
+    {#                url: "{% url 'social:like_post' %}",#}
+    {#                method: 'POST',#}
+    {#                data: {#}
+    {#                    'post_id': postId,#}
+    {#                    'csrfmiddlewaretoken': '{{ csrf_token }}'#}
+    {#                },#}
+    {#                success: function (response) {#}
+    {#                    if (response.likes_count !== undefined) {#}
+    {#                        likesCountIns.text(response.likes_count);#}
+    {#                        if (response.liked) {#}
+    {#                            heartIcon.removeClass('fa-regular').addClass('fa-solid liked').css('color', '#ff3b30');#}
+    {#                        } else {#}
+    {#                            heartIcon.removeClass('fa-solid liked').addClass('fa-regular').css('color', '');#}
+    {#                        }#}
+    {#                    }#}
+    {#                }#}
+    {#            });#}
+    {#        });#}
+    {##}
+    {#        // اسکریپت دکمه سیو آژاکس همراه با افکت حذف موزون از لیست سیوها#}
+    {#        $(document).on('click', '.save-btn', function (e) {#}
+    {#            e.preventDefault();#}
+    {#            const btn = $(this);#}
+    {#            const postId = btn.data('post-id');#}
+    {#            const cardBox = $('#post-card-' + postId);#}
+    {##}
+    {#            $.ajax({#}
+    {#                url: "{% url 'social:save_post' %}",#}
+    {#                method: 'POST',#}
+    {#                data: {#}
+    {#                    'post_id': postId,#}
+    {#                    'csrfmiddlewaretoken': '{{ csrf_token }}'#}
+    {#                },#}
+    {#                success: function (response) {#}
+    {#                    if (response.status === 'unsaved') {#}
+    {#                        // محو کردن آرام کارتِ پستی که از حالت ذخیره خارج شده است#}
+    {#                        cardBox.fadeOut(350, function () {#}
+    {#                            $(this).remove();#}
+    {#                            if ($('.post-card-box').length === 0) {#}
+    {#                                $('#post-list').html(`#}
+    {#                                <div class="central-meta item text-center p-5">#}
+    {#                                    <p class="text-muted">هنوز هیچ پستی را ذخیره نکرده‌اید.</p>#}
+    {#                                </div>#}
+    {#                            `);#}
+    {#                            }#}
+    {#                        });#}
+    {#                    }#}
+    {#                },#}
+    {#                error: function (xhr) {#}
+    {#                    alert('خطایی رخ داد، لطفاً دوباره تلاش کنید.');#}
+    {#                }#}
+    {#            });#}
+    {#        });#}
+    {#    </script>#}
+
+
+{% endblock %}

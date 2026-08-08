@@ -1,0 +1,122 @@
+{#{% extends "parent/base_account.html" %}#}
+{#{% block title %}register{% endblock %}#}
+{#{% block content %}#}
+{#    <h1>ثبت نام </h1>#}
+{#    <form method="post">#}
+{#        {% csrf_token %}#}
+{#        {{ form.as_p }}#}
+{#        <input type="submit" value="ثبت نام ">#}
+{#    </form>#}
+{#{% endblock %}#}
+{% extends "parent/base_account.html" %}
+{% load static %}
+
+{% block head %}
+    <style>
+        .log-reg-area.reg {
+            display: block !important;
+        }
+
+        .form-group.has-error .control-label {
+            color: red !important;
+        }
+
+        .form-group.has-error input {
+            border-color: red !important;
+        }
+
+        .alert-danger {
+            background-color: #f2dede;
+            border-color: #ebccd1;
+            color: #a94442;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <div class="login-reg-bg">
+            <div class="log-reg-area reg">
+                <h2 class="log-title"> ثبت نام </h2>
+                <p>
+                    هنوز از وینکو استفاده نکردی؟ <a href="#" title="">در این تور شرکت کن</a> یا <a href="#" title="">
+                    الان عضو بشو </a>
+                </p>
+
+                {# همه ارورها (فیلدی + غیرفیلدی) در یک alert-danger بالای فرم #}
+                {% if form.errors %}
+                    <div class="alert alert-danger">
+                        {% for field in form %}
+                            {% if field.errors %}
+                                {% for error in field.errors %}
+                                    <p><strong>{{ field.label }}:</strong> {{ error }}</p>
+                                {% endfor %}
+                            {% endif %}
+                        {% endfor %}
+                        {% for error in form.non_field_errors %}
+                            <p><strong>{{ error }}</strong></p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    {# نام #}
+                    <div class="form-group {% if form.first_name.errors %}has-error{% endif %}">
+                        <input type="text" name="first_name" id="id_first_name" required
+                               value="{{ form.first_name.value|default:'' }}"/>
+                        <label class="control-label" for="id_first_name"> نام </label>
+                        <i class="mtrl-select"></i>
+                    </div>
+
+                    {# نام خانوادگی #}
+                    <div class="form-group {% if form.last_name.errors %}has-error{% endif %}">
+                        <input type="text" name="last_name" id="id_last_name" required
+                               value="{{ form.last_name.value|default:'' }}"/>
+                        <label class="control-label" for="id_last_name"> نام خانوادگی </label>
+                        <i class="mtrl-select"></i>
+                    </div>
+
+                    {# نام کاربری #}
+                    <div class="form-group {% if form.username.errors %}has-error{% endif %}">
+                        <input type="text" name="username" id="id_username" required
+                               value="{{ form.username.value|default:'' }}"/>
+                        <label class="control-label" for="id_username"> نام کاربری </label>
+                        <i class="mtrl-select"></i>
+                    </div>
+
+                    {# رمز عبور #}
+                    <div class="form-group {% if form.password.errors %}has-error{% endif %}">
+                        <input type="password" name="password" id="id_password" required/>
+                        <label class="control-label" for="id_password"> رمز عبور </label>
+                        <i class="mtrl-select"></i>
+                    </div>
+
+                    {# تأیید رمز عبور #}
+                    <div class="form-group {% if form.password2.errors %}has-error{% endif %}">
+                        <input type="password" name="password2" id="id_password2" required/>
+                        <label class="control-label" for="id_password2"> تأیید رمز عبور </label>
+                        <i class="mtrl-select"></i>
+                    </div>
+
+                    {# ایمیل #}
+                    <div class="form-group {% if form.email.errors %}has-error{% endif %}">
+                        <input type="email" name="email" id="id_email" required
+                               value="{{ form.email.value|default:'' }}"/>
+                        <label class="control-label" for="id_email">ایمیل</label>
+                        <i class="mtrl-select"></i>
+                    </div>
+                    <a href="{% url 'accounts:login' %}" title="" class="already-have"> در حال حاضر یه حساب داری؟ </a>
+
+                    <div class="submit-btns">
+                        <button class="mtr-btn signup" type="submit"><span> ثبت نام </span></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}

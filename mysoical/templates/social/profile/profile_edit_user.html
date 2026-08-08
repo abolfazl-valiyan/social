@@ -1,0 +1,253 @@
+{% extends 'parent/base.html' %}
+{% load static %}
+
+{% block head %}
+    <style>
+        .editing-info {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .edit-profile-form input,
+        .edit-profile-form textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+
+
+    </style>
+{% endblock %}
+
+{% block top %}
+
+    <section>
+        <div class="feature-photo">
+            <figure>{% if profile_user.background_image %}
+                <img class="cover-image" src="{{ profile_user.background_image.url }}"
+                     style="width: 1766px; height: 350px;" alt=""
+                >
+            {% else %}
+                <img src="{% static 'images/Social_media_banners_intro1.jpeg' %}" style="width: 1766px; height: 350px;"
+                     alt="">
+            {% endif %}
+            </figure>
+            <div class="add-btn">
+                <span id="follower-count">{{ profile_user.followers.count }} دنبال کننده</span>
+
+                {% if request.user != profile_user %}
+                    <a href="#" title="" id="follow-button" data-url="{% url 'social:user_follow' %}" data-id="{{ profile_user.id }}" class="btn-follow">
+                        {% if request.user in profile_user.followers.all %}
+                            آنفالو کردن
+                        {% else %}
+                            فالو کردن
+                        {% endif %}
+                    </a>
+                {% endif %}
+            </div>
+            {% if is_me %}
+                <form class="edit-phto">
+                    {% csrf_token %} <i class="fa fa-camera-retro"></i>
+                    <label class="fileContainer">
+                        ویرایش عکس کاور
+                        <input type="file" id="upload-cover" data-url="{% url 'social:upload_images' %}" accept="image/*"/>
+                    </label>
+                </form>
+            {% endif %}
+            <div class="container-fluid">
+                <div class="row merged">
+                    <div class="col-lg-2 col-sm-3">
+                        <div class="user-avatar">
+                            <figure>
+                                {% if profile_user.photo %}
+                                    <img class="avatar-image" src="{{ profile_user.photo.url }}"
+                                         style="width: 170px; height: 170px"
+                                         alt="Profile Avatar"
+                                    >
+                                {% else %}
+                                    <img src="{% static 'images/images.png' %}" style="width: 170px; height: 170px"
+                                         alt="Default Avatar">
+                                {% endif %}
+                                {% if is_me %}
+                                    <form class="edit-phto">
+                                        {% csrf_token %} <i class="fa fa-camera-retro"></i>
+                                        <label class="fileContainer">
+                                            ویرایش عکس پروفایل
+                                            <input type="file" id="upload-avatar" data-url="{% url 'social:upload_images' %}" accept="image/*"/>
+                                        </label>
+                                    </form>
+                                {% endif %}
+                            </figure>
+                        </div>
+                    </div>
+                    <div class="col-lg-10 col-sm-9">
+                        <div class="timeline-info">
+                            <ul>
+                                <li class="admin-name">
+                                    <h5>{{ profile_user.get_full_name|default:profile_user.username }}</h5>
+                                </li>
+                                <li>
+                                    <a class="" href="{% url 'social:profile' profile_user.username %}" title=""
+                                       data-ripple="">پست ها</a>
+                                    <a class="" href="{% url 'social:followers_list' profile_user.username %}" title=""
+                                       data-ripple=""> دنبال کنندگان</a>
+                                    <a class="" href="{% url 'social:following_list' profile_user.username %}" title=""
+                                       data-ripple=""> دنبال شوندگان</a>
+                                    <a class="" href="{% url 'social:profile_about' profile_user.username %}" title=""
+                                       data-ripple=""> درباره </a>
+                                    {% if is_me %}
+                                        <a class="active" href="{% url 'social:edit_user' profile_user.username %}"
+                                           title="" data-ripple=""> ویرایش </a>
+                                        <a class="" href="{% url 'social:show_saved' profile_user.username  %}"
+                                           title="" data-ripple=""> پست های سیو شده </a>
+                                    {% endif %}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section><!-- top area -->
+{% endblock %}
+{% block content %}
+    {% if is_me %}
+        <div class="central-meta">
+            <div class="editing-info">
+                <h5 class="f-title">
+                    <i class="ti-pencil-alt"></i> ویرایش پروفایل
+                </h5>
+
+                <form method="post" id="edit-profile-form" enctype="multipart/form-data" class="edit-profile-form">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-lg-6 col-md-6 col-sm-12 form-group">
+                            <label>نام کاربری</label>
+                            {{ user_form.username }}
+                            <i class="underline"></i>
+                            {{ user_form.username.errors }}
+                        </div>
+
+                        <div class="col-lg-6 col-md-6 col-sm-12 form-group">
+                            <label>ایمیل</label>
+                            {{ user_form.email }}
+                            <i class="underline"></i>
+                        </div>
+
+                        <div class="col-lg-6 col-md-6 col-sm-12 form-group">
+                            <label>نام</label>
+                            {{ user_form.first_name }}
+                            <i class="underline"></i>
+                        </div>
+
+                        <div class="col-lg-6 col-md-6 col-sm-12 form-group">
+                            <label>نام خانوادگی</label>
+                            {{ user_form.last_name }}
+                            <i class="underline"></i>
+                        </div>
+
+                        <div class="col-lg-6 col-md-6 col-sm-12 form-group">
+                            <label>شماره تماس</label>
+                            {{ user_form.phone_number }}
+                            <i class="underline"></i>
+                        </div>
+
+                        <div class="col-lg-6 col-md-6 col-sm-12 form-group">
+                            <label>تاریخ تولد</label>
+                            {{ user_form.date_of_birth }}
+                            <i class="underline"></i>
+                        </div>
+
+                        <div class="col-lg-12 col-sm-12 form-group">
+                            <label>شغل</label>
+                            {{ user_form.job }}
+                            <i class="underline"></i>
+                        </div>
+
+                        <div class="col-lg-12 col-sm-12 form-group">
+                            <label>بیوگرافی</label>
+                            {{ user_form.bio }}
+                            <i class="underline"></i>
+                        </div>
+
+
+                    </div>
+
+                    <div class="submit-btns">
+                        <button type="submit" class="mtr-btn"><span>ذخیره تغییرات</span></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    {% else %}
+        <div class="central-meta">
+            <div class="alert alert-danger">شما اجازه ویرایش این پروفایل را ندارید.</div>
+        </div>
+    {% endif %}
+    <script>
+        // اطمینان از لود شدن کامل DOM
+        document.addEventListener('DOMContentLoaded', function () {
+            $('#edit-profile-form').on('submit', function (e) {
+                e.preventDefault(); // این خط مانع سیاه شدن صفحه می‌شود
+
+                let formData = new FormData(this);
+                let submitBtn = $('#save-btn');
+                submitBtn.prop('disabled', true).find('span').text('در حال ذخیره...');
+
+                $.ajax({
+                    url: window.location.href,
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    headers: {'X-Requested-With': 'XMLHttpRequest'}, // برای تشخیص ایجکس در جنگو
+                    success: function (response) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'موفقیت‌آمیز',
+                            text: response.message,
+                            confirmButtonColor: '#23d2e2',
+                            confirmButtonText: 'باشه '
+                        }).then(() => {
+                            window.location.href = "{% url 'social:profile' profile_user.username %}";
+                        });
+                    },
+                    error: function (xhr) {
+                        submitBtn.prop('disabled', false).find('span').text('ذخیره تغییرات');
+                        let errorHtml = '<ul style="text-align:right; direction:rtl;">';
+
+                        if (xhr.responseJSON && xhr.responseJSON.errors) {
+                            $.each(xhr.responseJSON.errors, function (field, errors) {
+                                $.each(errors, function (i, error) {
+                                    errorHtml += `<li style="list-style:none; color:#f27474;">${error.message}</li>`;
+                                });
+                            });
+                        } else {
+                            errorHtml += '<li>خطایی در ارسال داده‌ها رخ داد.</li>';
+                        }
+                        errorHtml += '</ul>';
+
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'خطا!',
+                            html: errorHtml,
+                            confirmButtonColor: '#d33',
+                            confirmButtonText: 'باشه'
+                        });
+                    }
+                });
+            });
+
+        });
+    </script>
+{% endblock %}

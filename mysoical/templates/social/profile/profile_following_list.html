@@ -1,0 +1,206 @@
+{% extends 'parent/base.html' %}
+{% load static %}
+
+{% block title %} دنبال‌شوندگان {{ profile_user.username }} {% endblock %}
+
+{% block top %}
+
+    <section>
+        <div class="feature-photo">
+            <figure>{% if profile_user.background_image %}
+                <img class="cover-image" src="{{ profile_user.background_image.url }}"
+                     style="width: 1766px; height: 350px;" alt=""
+                >
+            {% else %}
+                <img src="{% static 'images/Social_media_banners_intro1.jpeg' %}" style="width: 1766px; height: 350px;"
+                     alt="">
+            {% endif %}
+            </figure>
+            <div class="add-btn">
+                <span id="follower-count">{{ profile_user.followers.count }} دنبال کننده</span>
+
+                {% if request.user != profile_user %}
+                    <a href="#" title="" id="follow-button" data-url="{% url 'social:user_follow' %}"
+                       data-id="{{ profile_user.id }}" class="btn-follow">
+                        {% if request.user in profile_user.followers.all %}
+                            آنفالو کردن
+                        {% else %}
+                            فالو کردن
+                        {% endif %}
+                    </a>
+                {% endif %}
+            </div>
+            {% if is_me %}
+                <form class="edit-phto">
+                    {% csrf_token %} <i class="fa fa-camera-retro"></i>
+                    <label class="fileContainer">
+                        ویرایش عکس کاور
+                        <input type="file" id="upload-cover" data-url="{% url 'social:upload_images' %}"
+                               accept="image/*"/>
+                    </label>
+                </form>
+            {% endif %}
+            <div class="container-fluid">
+                <div class="row merged">
+                    <div class="col-lg-2 col-sm-3">
+                        <div class="user-avatar">
+                            <figure>
+                                {% if profile_user.photo %}
+                                    <img class="avatar-image" src="{{ profile_user.photo.url }}"
+                                         style="width: 170px; height: 170px"
+                                         alt="Profile Avatar"
+                                    >
+                                {% else %}
+                                    <img src="{% static 'images/images.png' %}" style="width: 170px; height: 170px"
+                                         alt="Default Avatar">
+                                {% endif %}
+                                {% if is_me %}
+                                    <form class="edit-phto">
+                                        {% csrf_token %} <i class="fa fa-camera-retro"></i>
+                                        <label class="fileContainer">
+                                            ویرایش عکس پروفایل
+                                            <input type="file" id="upload-avatar"
+                                                   data-url="{% url 'social:upload_images' %}" accept="image/*"/>
+                                        </label>
+                                    </form>
+                                {% endif %}
+                            </figure>
+                        </div>
+                    </div>
+                    <div class="col-lg-10 col-sm-9">
+                        <div class="timeline-info">
+                            <ul>
+                                <li class="admin-name">
+                                    <h5>{{ profile_user.get_full_name|default:profile_user.username }}</h5>
+                                </li>
+                                <li>
+                                    <a class="" href="{% url 'social:profile' profile_user.username %}" title=""
+                                       data-ripple="">پست ها</a>
+                                    <a class="" href="{% url 'social:followers_list' profile_user.username %}" title=""
+                                       data-ripple=""> دنبال کنندگان</a>
+                                    <a class="active" href="{% url 'social:following_list' profile_user.username %}"
+                                       title=""
+                                       data-ripple=""> دنبال شوندگان</a>
+                                    <a class="" href="{% url 'social:profile_about' profile_user.username %}" title=""
+                                       data-ripple=""> درباره </a>
+                                    {% if is_me %}
+                                        <a class="" href="{% url 'social:edit_user' profile_user.username %}"
+                                           title="" data-ripple=""> ویرایش </a>
+                                        <a class="" href="{% url 'social:show_saved' profile_user.username %}"
+                                           title="" data-ripple=""> پست های سیو شده </a>
+                                    {% endif %}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section><!-- top area -->
+{% endblock %}
+{% block content %}
+    <div class="central-meta">
+        <div class="frnds">
+            <ul class="nav nav-tabs">
+                <li class="nav-item">
+                    <a class="active" href="#following" data-toggle="tab">
+                        دنبال‌شوندگان
+                    </a>
+                    <span>{{ all_following.count }}</span>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <div class="tab-pane active fade show" id="following">
+                    <ul class="nearby-contct">
+                        {% for f in following %}
+                            {% with user=f.user_to %}
+                                <li>
+                                    <div class="nearly-pepls">
+                                        <figure>
+                                            <a href="{% url 'social:profile' user.username %}">
+                                                {% if user.photo %}
+                                                    <img src="{{ user.photo.url }}"
+                                                         style="width:60px;height:60px;object-fit:cover">
+                                                {% else %}
+                                                    <img src="{% static 'images/images.png' %}">
+                                                {% endif %}
+                                            </a>
+                                        </figure>
+
+                                        <div class="pepl-info">
+                                            <h4>
+                                                <a href="{% url 'social:profile' user.username %}">
+                                                    {{ user.get_full_name|default:user.username }}
+                                                </a>
+                                            </h4>
+                                            <span>{{ user.job|default:"بدون شغل"|truncatechars:25 }}</span>
+
+                                            {% if request.user != user %}
+                                                <a href="{% url 'social:profile' user.username %}"
+                                                   class="add-butn" data-ripple="">
+                                                    مشاهده پروفایل
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </li>
+                            {% endwith %}
+                        {% empty %}
+                            <div class="text-center p-4">
+                                <p>این کاربر هنوز کسی را دنبال نمی‌کند. 👀</p>
+                            </div>
+                        {% endfor %}
+                    </ul>
+                    {% if following.has_next %}
+                        <div class="lodmore">
+                            <button id="load-more" class="btn-view btn-load-more">بارگذاری بیشتر</button>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            {#--- منطق جدید بارگذاری بیشتر (Load More) ---#}
+            let page = 2; // چون صفحه 1 رو جنگو لود کرده، از 2 شروع می‌کنیم
+            let loading = false;
+            const loadMoreBtn = $('.btn-load-more');
+
+            loadMoreBtn.on('click', function () {
+                if (loading) return;
+                loading = true;
+
+
+                // ساختن URL مشابه سیستم پست‌ها
+                let url = window.location.pathname + "?page=" + page;
+
+                $.ajax({
+                    url: url,
+                    type: 'GET',
+                    headers: {'X-Requested-With': 'XMLHttpRequest'}, // برای شناسایی در ویوی جنگو
+                    success: function (data) {
+                        if (data.trim() === '') {
+                            loadMoreBtn.text('کاربر دیگری وجود ندارد').fadeOut();
+                        } else {
+                            // اضافه کردن کاربران جدید به لیست فعلی
+                            $('.nearby-contct').append(data);
+                            page++;
+                            loadMoreBtn.text('بارگذاری بیشتر').prop('disabled', false);
+                        }
+                        loading = false;
+                    },
+                    error: function () {
+                        alert('خطا در بارگذاری لیست فالوورها');
+                        loadMoreBtn.text('تلاش مجدد').prop('disabled', false);
+                        loading = false;
+                    }
+                });
+            });
+
+
+        });
+    </script>
+{% endblock %}

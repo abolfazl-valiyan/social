@@ -1,0 +1,163 @@
+{% extends 'parent/base.html' %}
+{% load static %}
+{% block content %}
+
+    <style>
+        /* ۱. مخفی کردن کامل سایدبارها و منوهای کناری */
+        .sidebar,
+        .side-panel,
+        .friend-list,
+        aside {
+            display: none !important;
+        }
+
+        /* ۲. حذف تمام حاشیه‌ها، پدینگ‌ها و فاصله‌های سفید چپ و راست از والدین */
+        body,
+        .theme-layout,
+        .content-wrap,
+        section,
+        .gap,
+        .container,
+        .container-fluid,
+        .row,
+        div[class*="col-"] {
+            width: 100% !important;
+            max-width: 100% !important;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+            margin-left: 0 !important;
+            margin-right: 0 !important;
+            float: none !important;
+        }
+
+        /* ۳. تمام‌صفحه کردن باکس فرم و اطلاعات تماس */
+        .contct-info {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            box-sizing: border-box !important;
+            border-radius: 0 !important; /* حذف گردی گوشه‌ها برای چسبیدن کامل به لبه‌ها */
+        }
+
+        /* ۴. تنظیم نقشه برای پوشش کامل عرض صفحه */
+        #map-canvas,
+        .g-map {
+            width: 100% !important;
+            margin: 0 !important;
+        }
+    </style>
+
+    <section>
+        <div class="gap no-top">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="g-map">
+                            <div id="map-canvas"></div>
+                            <div class="map-meta">
+                                <h1> سوشال </h1>
+                                <p> این سایت تمرینی برای نشان دادن مهارت و رزومه کاری است </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="gap no-top overlap">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="contct-info">
+                            <div class="contact-form">
+                                <div class="cnt-title">
+                                    <span> به ما پیام بده </span>
+                                    <i><img src="{% static 'images/envelop.png' %}" alt=""></i>
+                                </div>
+
+                                {% if messages %}
+                                    <div style="background-color: #d4edda; color: #155724; padding: 10px; border-radius: 5px; margin-bottom: 20px;">
+                                        <ul style="list-style-type: none; margin: 0; padding: 0;">
+                                            {% for message in messages %}
+                                                <li>{{ message }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                {% endif %}
+
+                                <form method="post" action="">
+                                    {% csrf_token %}
+                                    <div class="form-group">
+                                        <input type="text" id="input_name" name="full_name" required="required"/>
+                                        <label class="control-label" for="input_name"> نام و نام خانوادگی </label><i
+                                            class="mtrl-select"></i>
+                                    </div>
+                                    <div class="form-group">
+                                        <input type="email" id="input_email" name="email" required="required"/>
+                                        <label class="control-label" for="input_email"> ایمیل </label><i
+                                            class="mtrl-select"></i>
+                                    </div>
+                                    <div class="form-group">
+                                        <input type="text" id="input_phone" name="phone" required="required"/>
+                                        <label class="control-label" for="input_phone"> شماره تلفن </label><i
+                                            class="mtrl-select"></i>
+                                    </div>
+                                    <div class="form-group">
+                                        <input type="text" id="input_company" name="company" required="required"/>
+                                        <label class="control-label" for="input_company"> شرکت </label><i
+                                            class="mtrl-select"></i>
+                                    </div>
+                                    <div class="form-group">
+                                        <textarea rows="4" id="textarea_msg" name="message"
+                                                  required="required"></textarea>
+                                        <label class="control-label" for="textarea_msg"> پیام </label><i
+                                            class="mtrl-select"></i>
+                                    </div>
+                                    <div class="submit-btns">
+                                        <button class="mtr-btn signup" type="submit"><i class="fa fa-paper-plane"></i>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="cntct-adres">
+                                <h3> اطلاعات تماس </h3>
+                                <ul>
+                                    <li>
+                                        <i class="ti-location-pin"></i>
+                                        <span>ایران ، تهران </span>
+                                    </li>
+                                    <li>
+                                        <i class="fa fa-mobile-phone"></i>
+                                        <span>98-9106744773</span>
+                                    </li>
+                                    <li>
+                                        <i class="fa fa-envelope-o"></i>
+                                        <span><a href="mailto:abolfazlvalian054@gmail.com">abolfazlvalian054@gmail.com</a></span>
+                                    </li>
+                                </ul>
+{#                                <ul class="social-media">#}
+{#                                    <li>#}
+{#                                        <a href="#" title=""><i class="fa fa-facebook-square"></i></a>#}
+{#                                    </li>#}
+{#                                    <li>#}
+{#                                        <a href="#" title=""><i class="fa fa-google-plus-square"></i></a>#}
+{#                                    </li>#}
+{#                                    <li>#}
+{#                                        <a href="#" title=""><i class="fa fa-pinterest-square"></i></a>#}
+{#                                    </li>#}
+{#                                    <li>#}
+{#                                        <a href="#" title=""><i class="fa fa-twitter-square"></i></a>#}
+{#                                    </li>#}
+{#                                </ul>#}
+                                <h1 class="bg-cntct">سوشال</h1>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+{% endblock %}

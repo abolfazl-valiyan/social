@@ -1,0 +1,227 @@
+{% load static %}
+
+<footer>
+    <style>
+        /* ==========================================================================
+           استایل‌های اختصاصی و مدرن فوتر (مستقل و ضد تداخل)
+           رنگ‌ها دقیقاً با پالت اصلی قالب (master.css) هماهنگ شدن:
+           متن معمولی #545454، تیتر #424242، حاشیه #ede9e9،
+           پس‌زمینه‌ی bottombar #f6f6f6، و کپی‌رایت دقیقاً مطابق .copyright اصلی.
+           ========================================================================== */
+        .custom-footer {
+            background: #fff;
+            padding: 40px 20px 20px 20px;
+            border-top: 1px solid #ede9e9;
+            direction: rtl;
+            text-align: right;
+            font-family: inherit;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            justify-content: space-between;
+        }
+
+        /* بخش سمت راست: مشخصات و لوگو */
+        .footer-info-section {
+            flex: 1 1 400px;
+        }
+
+        .footer-logo-holder {
+            margin-bottom: 15px;
+        }
+
+        .footer-logo-holder img {
+            width: 100px; /* 📐 ابعاد استاندارد برای فوتر */
+            height: 100px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .footer-info-section p {
+            color: #545454;
+            font-size: 14px;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .footer-contacts {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .footer-contacts li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            color: #545454;
+            font-size: 13px;
+        }
+
+        .footer-contacts li i {
+            color: #088dcd;
+            font-size: 16px;
+        }
+
+        /* بخش سمت چپ: آمار و ارقام سایت */
+        .footer-stats-section {
+            flex: 1 1 500px;
+        }
+
+        .footer-stats-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #424242;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #088dcd;
+            padding-bottom: 8px;
+            display: inline-block;
+        }
+
+        .footer-stats-grid {
+            display: flex;
+            flex-wrap: wrap;
+            background: #fdfdfd;
+            border: 1px solid #ede9e9;
+            border-radius: 8px;
+            padding: 20px 10px;
+        }
+
+        .footer-stats-grid .stat-item {
+            flex: 1 1 0;
+            min-width: 100px;
+            text-align: center;
+            padding: 10px 5px;
+        }
+
+        /* خط جداکننده بین آیتم‌های آمار */
+        .footer-stats-grid .stat-item:not(:last-child) {
+            border-left: 1px solid #ede9e9;
+        }
+
+        .footer-stats-grid .stat-num {
+            display: block;
+            font-size: 26px;
+            font-weight: bold;
+            color: #088dcd;
+            direction: ltr;
+        }
+
+        .footer-stats-grid .stat-label {
+            display: block;
+            font-size: 13px;
+            color: #999;
+            margin-top: 6px;
+        }
+
+        /* کپی رایت بار پایین */
+        .custom-bottombar {
+            background: #f6f6f6;
+            padding: 15px 20px;
+            border-top: 1px solid #ede9e9;
+            text-align: center;
+            direction: rtl;
+        }
+
+        /* دقیقاً مطابق .copyright خودِ تم اصلی: 13px / وزن 300 / فاصله حروف 0.2px / رنگ متن پایه */
+        .custom-bottombar .copyright {
+            font-size: 13px;
+            font-weight: 300;
+            letter-spacing: 0.2px;
+            color: #545454;
+        }
+
+        /* ==========================================================================
+           ریسپانسیو فوق‌العاده برای موبایل
+           ========================================================================== */
+        @media (max-width: 768px) {
+            .footer-container {
+                flex-direction: column;
+                gap: 30px;
+            }
+
+            .footer-info-section, .footer-stats-section {
+                flex: 1 1 100%;
+            }
+
+            .footer-stats-grid .stat-item {
+                flex: 1 1 45%;
+                margin-bottom: 15px;
+                border-left: none !important; /* حذف خط عمودی در موبایل */
+            }
+
+            .footer-stats-grid .stat-item:nth-child(odd) {
+                border-left: 1px solid #ede9e9 !important; /* مرزبندی دوتایی در موبایل */
+            }
+        }
+    </style>
+
+    <div class="custom-footer">
+        <div class="footer-container">
+
+            <div class="footer-info-section">
+                <div class="footer-logo-holder">
+                    <a href="{% url 'social:home' %}">
+                        <img src="{% static 'images/istockphoto-939322282-612x612-Picsart-BackgroundRemover.jpg' %}"
+                             alt="لوگو">
+                    </a>
+                </div>
+                <p>جایی که دوستات همیشه کنارتن. لحظه‌هاتو به اشتراک بگذار، با آدم‌های جدید آشنا شو و با دنیای اطرافت در
+                    ارتباط باش.</p>
+
+                <ul class="footer-contacts">
+                    <li><i class="ti-email"></i> <span dir="ltr">abolfazlvalian054@gmail.com
+</span></li>
+                    <li><i class="ti-mobile"></i> <span dir="ltr">+98-9106744773</span></li>
+                </ul>
+            </div>
+
+            <div class="footer-stats-section">
+                <h4 class="footer-stats-title">آمار ‌های پلتفرم</h4>
+                <div class="footer-stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-num">{{ site_total_users|default:0 }}</span>
+                        <span class="stat-label">کاربر</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-num">{{ site_total_posts|default:0 }}</span>
+                        <span class="stat-label">پست</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-num">{{ site_total_likes|default:0 }}</span>
+                        <span class="stat-label">لایک</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-num">{{ site_total_comments|default:0 }}</span>
+                        <span class="stat-label">نظر</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</footer>
+
+<div class="bottombar">
+
+    <div class="container">
+
+        <div class="row">
+
+            <div class="col-md-12">
+
+                <span class="copyright">© {% now "Y" %} تمامی حقوق برای ابوالفضل ولیان  محفوظ است.</span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

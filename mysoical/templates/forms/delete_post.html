@@ -1,0 +1,12 @@
+{% extends "parent/base.html" %}
+{% block title %}delete post{% endblock %}
+{% block content %}
+    <p> do you want delete ({{ post.Description }})</p>
+    <a href="{% url 'social:profile' %}"> back to profile</a>
+    <form method="post">
+    {% csrf_token %}
+    <input type="submit" value="delete">
+
+    </form>
+
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "parent/base.html" %}
+{% block title %}ticket{% endblock %}
+{% block content %}
+<div>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <input type="submit" value="ثبت">
+
+
+    </form>
+    {% if messages %}
+        <ul>
+        {% for message in messages %}
+            <li class="{% if message.tags %}{{ message.tags }}{% endif %}">
+            {{ message }}
+            </li>
+        {% endfor %}
+        </ul>
+    {% endif %}
+</div>
+{% endblock %}

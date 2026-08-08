@@ -1,0 +1,118 @@
+{% extends 'parent/base.html' %}
+{% load static %}
+
+{% block title %} ویرایش پست {% endblock %}
+
+{% block head %}
+    <style>
+        .editing-info {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .edit-post-form input,
+        .edit-post-form textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+
+        .current-img img {
+            width: 120px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #23d2e2;
+        }
+
+        .fileContainer {
+            cursor: pointer;
+            display: inline-block;
+            background: #eee;
+            padding: 6px 15px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .submit-btns {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="central-meta">
+        <div class="editing-info">
+            <h5 class="f-title">
+                <i class="ti-pencil-alt"></i> ویرایش پست
+            </h5>
+
+            <div class="edit-post-form">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="row">
+
+                        <!-- متن پست -->
+                        <div class="col-lg-12 form-group">
+                            <label>متن پست</label>
+                            <textarea rows="4" name="Description" required>{{ post.Description }}</textarea>
+                            <i class="underline"></i>
+                        </div>
+
+                        <!-- تگ‌ها -->
+                        <div class="col-lg-12 form-group">
+                            <label>تگ‌ها (با کاما جدا کنید)</label>
+                            <input type="text" name="tags" value="{{ current_tags }}"
+                                   placeholder="مثال: آشپزی, طبیعت, پایتون">
+                            <i class="underline"></i>
+                        </div>
+
+                        <!-- تصویر -->
+                        <div class="col-lg-12 form-group">
+                            <label>تصویر پست</label>
+
+                            {% if post.images.first %}
+                                <div class="current-img" style="margin-bottom: 10px;">
+                                    <img src="{{ post.images.first.image_file.url }}">
+                                    <p style="font-size: 11px; color: #888; margin-top: 4px;">تصویر فعلی</p>
+                                </div>
+                            {% endif %}
+
+                            <label class="fileContainer">
+                                <i class="fa fa-image" style="color:#23d2e2;"></i>
+                                انتخاب تصویر جدید
+                                <input type="file" name="image1" accept="image/*">
+                            </label>
+                        </div>
+
+                    </div>
+
+                    <!-- دکمه‌ها -->
+                    <div class="submit-btns">
+                        <button type="submit" class="mtr-btn">
+                            <span>بروزرسانی پست</span>
+                        </button>
+                        <button type="button" class="mtr-btn" onclick="window.history.back()">
+                            <span>انصراف</span>
+                        </button>
+
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}

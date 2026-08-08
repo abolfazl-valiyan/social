@@ -1,0 +1,42 @@
+<aside class="sidebar static">
+    <div class="widget">
+        <h4 class="widget-title">میانبرها</h4>
+        <ul class="naves">
+            {% if request.user.is_authenticated %}
+                <li><i class="ti-home"></i><a href="{% url 'social:home' %}" title="">خانه</a></li>
+                <li><i class="ti-user"></i><a href="{% url 'social:profile' request.user.username %}"
+                                              title="">پروفایل </a></li>
+                <li><i class="fa fa-bookmark"></i><a href="{% url 'social:show_saved' request.user.username %}"
+                                                     title="">پست های سیو شده </a></li>
+                <li><i class="fa fa-pencil"></i><a href="{% url 'social:edit_user' request.user.username %}" title="">ویرایش
+                    پروفایل</a></li>
+                <li><i class="fa fa-key"></i><a href="{% url 'accounts:change_password' %}" title="">ویرایش
+                    پسورد</a></li>
+                <li><i class="ti-comments-smiley"></i><a href="{% url 'chat:chat_inbox' %}" title="">پیام‌ها</a></li>
+
+            {% else %}
+                <li><i class="ti-user"></i><a href="{% url 'accounts:login' %}" title="">ورود به حساب</a></li>
+            {% endif %}
+            <li>
+                <i class="ti-bell"></i>
+                <a href="{% url 'social:notifications_list' %}" title=""
+                   style="display: inline-flex; align-items: center; justify-content: space-between; width: calc(100% - 30px);">
+                    <span>نوتفیکیشن ها</span>
+
+                    {% if unread_notifications_count > 0 %}
+                        <span class="badge-noti-count"
+                              style="background: #ff3b30; color: white; font-size: 11px; font-weight: bold; padding: 2px 7px; border-radius: 10px; margin-right: auto; margin-left: 5px; line-height: 14px; min-width: 18px; text-align: center;">
+                {{ unread_notifications_count }}
+            </span>
+                    {% endif %}
+                </a>
+            </li>
+            <li><i class="fa-solid fa-fire"></i><a href="{% url 'social:trending_tags_list' %}" title="">تگ های داغ</a>
+            </li>
+            <li><i class="fa fa-bar-chart-o"></i><a href="{% url 'social:analysis' %}" title="">آمار و ارقام</a></li>
+            {% if request.user.is_authenticated %}
+                <li><i class="ti-power-off"></i><a href="{% url 'accounts:logout' %}" title="">خروج</a></li>
+            {% endif %}
+        </ul>
+    </div>
+</aside>

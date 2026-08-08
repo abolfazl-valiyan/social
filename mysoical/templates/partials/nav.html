@@ -1,0 +1,238 @@
+{#{% load static %}#}
+{#<div class="topbar stick">#}
+{#    <div class="logo">#}
+{#        <a title="" href="{% url 'social:home' %}"><img style=""#}
+{#                src="{% static 'images/istockphoto-939322282-612x612-Picsart-BackgroundRemover.jpg' %}" alt=""></a>#}
+{#    </div>#}
+{##}
+{#    <div class="top-area">#}
+{#        <ul class="main-menu">#}
+{#            <li>#}
+{#                <a href="{% url 'social:home' %}" title="">خانه </a>#}
+{#            <li>#}
+{#                <a href="#" title="">تایم لاین</a>#}
+{#            </li>#}
+{#            <li>#}
+{#                <a href="#" title=""> تنظیمات حساب </a>#}
+{#            </li>#}
+{#            <li>#}
+{#                <a href="#" title=""> صفحات بیشتر </a>#}
+{#            </li>#}
+{#        </ul>#}
+{#        <ul class="setting-area">#}
+{#            <li>#}
+{#                <a href="#" title="جستوجو" data-ripple=""><i class="ti-search"></i></a>#}
+{#                <div class="searched">#}
+{#                    <form method="post" class="form-search">#}
+{#                        <input type="text" placeholder="پیدا کردن دوست">#}
+{#                        <button data-ripple><i class="ti-search"></i></button>#}
+{#                    </form>#}
+{#                </div>#}
+{#            </li>#}
+            {#             <li><a href="newsfeed.html" title="صفحه اصلی" data-ripple=""><i class="ti-home"></i></a></li>#}
+            {#             <li>#}
+            {#                <a href="#" title="اعلان ها" data-ripple="">#}
+            {#                   <i class="ti-bell"></i><span>20</span>#}
+            {#                </a>#}
+            {#                <div class="dropdowns">#}
+            {#                   <span> 4 اعلان جدید </span>#}
+            {#                   <ul class="drops-menu">#}
+            {#                      <li>#}
+            {#                         <a href="notifications.html" title="">#}
+            {#                            <img src="images/resources/thumb-1.jpg" alt="">#}
+            {#                            <div class="mesg-meta">#}
+            {#                               <h6>سارا علوی</h6>#}
+            {#                               <span> سلام عزیزم چطوری ...؟ </span>#}
+            {#                               <i> 2 دقیقه پیش </i>#}
+            {#                            </div>#}
+            {#                         </a>#}
+            {#                         <span class="tag green"> جدید </span>#}
+            {#                      </li>#}
+            {#                      <li>#}
+            {#                         <a href="notifications.html" title="">#}
+            {#                            <img src="images/resources/thumb-2.jpg" alt="">#}
+            {#                            <div class="mesg-meta">#}
+            {#                               <h6>  جاوید حسینی </h6>#}
+            {#                               <span> سلام عزیزم چطوری ...؟ </span>#}
+            {#                               <i> 2 دقیقه پیش </i>#}
+            {#                            </div>#}
+            {#                         </a>#}
+            {#                         <span class="tag red"> جواب </span>#}
+            {#                      </li>#}
+            {#                      <li>#}
+            {#                         <a href="notifications.html" title="">#}
+            {#                            <img src="images/resources/thumb-3.jpg" alt="">#}
+            {#                            <div class="mesg-meta">#}
+            {#                               <h6> علی </h6>#}
+            {#                               <span> سلام عزیزم چطوری ...؟ </span>#}
+            {#                               <i> 2 دقیقه پیش </i>#}
+            {#                            </div>#}
+            {#                         </a>#}
+            {#                         <span class="tag blue"> دیده نشده </span>#}
+            {#                      </li>#}
+            {#                      <li>#}
+            {#                         <a href="notifications.html" title="">#}
+            {#                            <img src="images/resources/thumb-4.jpg" alt="">#}
+            {#                            <div class="mesg-meta">#}
+            {#                               <h6> تیام زالی</h6>#}
+            {#                               <span> سلام عزیزم چطوری ...؟ </span>#}
+            {#                               <i> 2 دقیقه پیش </i>#}
+            {#                            </div>#}
+            {#                         </a>#}
+            {#                         <span class="tag"> جدید </span>#}
+            {#                      </li>#}
+            {#                      <li>#}
+            {#                         #}
+            {#                         <span class="tag"> جدید </span>#}
+            {#                      </li>#}
+            {#                   </ul>#}
+            {#                   <a href="notifications.html" title="" class="more-mesg"> مشاهده بیشتر </a>#}
+            {#                </div>#}
+            {#             </li>#}
+            {#             <li>#}
+            {#                <a href="#" title="پیام ها" data-ripple=""><i class="ti-comment"></i><span>12</span></a>#}
+            {#                <div class="dropdowns">#}
+            {#                   <span> 5 پیام جدید </span>#}
+            {#                   <ul class="drops-menu">#}
+            {#                      <li>#}
+            {#                         <a href="notifications.html" title="">#}
+            {#                            <img src="images/resources/thumb-1.jpg" alt="">#}
+            {#                            <div class="mesg-meta">#}
+            {#                               <h6>سارا علوی</h6>#}
+            {#                               <span> سلام عزیزم چطوری ...؟ </span>#}
+            {#                               <i> 2 دقیقه پیش </i>#}
+            {#                            </div>#}
+            {#                         </a>#}
+            {#                         <span class="tag green"> جدید </span>#}
+            {#                      </li>#}
+            {#                      <li>#}
+            {#                         <a href="notifications.html" title="">#}
+            {#                            <img src="images/resources/thumb-2.jpg" alt="">#}
+            {#                            <div class="mesg-meta">#}
+            {#                               <h6>  جاوید حسینی </h6>#}
+            {#                               <span> سلام عزیزم چطوری ...؟ </span>#}
+            {#                               <i> 2 دقیقه پیش </i>#}
+            {#                            </div>#}
+            {#                         </a>#}
+            {#                         <span class="tag red"> جواب </span>#}
+            {#                      </li>#}
+            {#                      <li>#}
+            {#                         <a href="notifications.html" title="">#}
+            {#                            <img src="images/resources/thumb-3.jpg" alt="">#}
+            {#                            <div class="mesg-meta">#}
+            {#                               <h6> علی </h6>#}
+            {#                               <span> سلام عزیزم چطوری ...؟ </span>#}
+            {#                               <i> 2 دقیقه پیش </i>#}
+            {#                            </div>#}
+            {#                         </a>#}
+            {#                         <span class="tag blue"> دیده نشده </span>#}
+            {#                      </li>#}
+            {#                      <li>#}
+            {#                         <a href="notifications.html" title="">#}
+            {#                            <img src="images/resources/thumb-4.jpg" alt="">#}
+            {#                            <div class="mesg-meta">#}
+            {#                               <h6> تیام زالی</h6>#}
+            {#                               <span> سلام عزیزم چطوری ...؟ </span>#}
+            {#                               <i> 2 دقیقه پیش </i>#}
+            {#                            </div>#}
+            {#                         </a>#}
+            {#                         <span class="tag"> جدید </span>#}
+            {#                      </li>#}
+            {#                      <li>#}
+            {#                         <a href="notifications.html" title="">#}
+            {#                            <img src="images/resources/thumb-5.jpg" alt="">#}
+            {#                            <div class="mesg-meta">#}
+            {#                               <h6>اسی</h6>#}
+            {#                               <span> سلام عزیزم چطوری ...؟ </span>#}
+            {#                               <i> 2 دقیقه پیش </i>#}
+            {#                            </div>#}
+            {#                         </a>#}
+            {#                         <span class="tag"> جدید </span>#}
+            {#                      </li>#}
+            {#                   </ul>#}
+            {#                   <a href="messages.html" title="" class="more-mesg"> مشاهده بیشتر </a>#}
+            {#                </div>#}
+            {#             </li>#}
+            {#             <li><a href="#" title="زبان" data-ripple=""><i class="fa fa-globe"></i></a>#}
+            {#                <div class="dropdowns languages">#}
+            {#                   <a href="#" title=""><i class="ti-check"></i> فارسی </a>#}
+            {#                   <a href="#" title=""> عربی </a>#}
+            {#                   <a href="#" title=""> انگلیسی</a>#}
+            {#                   <a href="#" title=""> فرانسوی </a>#}
+            {#                </div>#}
+            {#             </li>#}
+            {#          </ul>#}
+            {#          <div class="user-img">#}
+            {#             <img src="images/resources/admin.jpg" alt="">#}
+            {#             <span class="status f-online"></span>#}
+            {#             <div class="user-setting">#}
+            {#                <a href="#" title=""><span class="status f-online"></span> آنلاین </a>#}
+            {#                <a href="#" title=""><span class="status f-away"></span> خیلی وقت پیش</a>#}
+            {#                <a href="#" title=""><span class="status f-off"></span> آفلاین </a>#}
+            {#                <a href="#" title=""><i class="ti-user"></i> دیدن پروفایل</a>#}
+            {#                <a href="#" title=""><i class="ti-pencil-alt"></i> ویرایش  پروفایل</a>#}
+            {#                <a href="#" title=""><i class="ti-target"></i> گزارش فعالیت </a>#}
+            {#                <a href="#" title=""><i class="ti-settings"></i>نتظیمات حساب</a>#}
+            {#                <a href="#" title=""><i class="ti-power-off"></i> خروج </a>#}
+            {#             </div>#}
+            {#          </div>#}
+{#            <span class="ti-menu main-menu" data-ripple=""></span>#}
+{#    </div>#}
+{#</div><!-- topbar -->#}
+{##}
+{##}
+{#{% load static %}#}
+{##}
+{#<div class="responsive-header">#}
+{#    <div class="mh-head first Sticky">#}
+{#        <span class="mh-btns-left">#}
+{#            <a class="mh-menu-btn" href="#menu"><i class="fa fa-align-justify"></i></a>#}
+{#        </span>#}
+{#        <span class="mh-text">#}
+{#            <a href="{% url 'social:home' %}" title=""><img src="{% static 'images/logo2.png' %}" alt="لوگو"></a>#}
+{#        </span>#}
+{#    </div>#}
+{#    <div class="mh-head second">#}
+{#        <form method="GET" action="" class="mh-form">#}
+{#            <input name="search" placeholder="دنبال چی میگردی ... ؟!" value="{{ request.GET.search|default:'' }}"/>#}
+{#            <button type="submit" class="fa fa-search" style="background: none; border: none; padding: 0;"></button>#}
+{#        </form>#}
+{#    </div>#}
+{#    <nav id="menu" class="res-menu">#}
+{#        <ul>#}
+{#            <li><a href="{% url 'social:home' %}" title="">خانه</a></li>#}
+{#            <li><a href="#" title="">تایم لاین</a></li>#}
+{#            <li><a href="#" title="">تنظیمات حساب</a></li>#}
+{#        </ul>#}
+{#    </nav>#}
+{#</div>#}
+{##}
+{#<div class="topbar stick">#}
+{#    <div class="logo">#}
+{#        <a title="" href="{% url 'social:home' %}">#}
+{#            <img src="{% static 'images/istockphoto-939322282-612x612-Picsart-BackgroundRemover.jpg' %}" alt="لوگو">#}
+{#        </a>#}
+{#    </div>#}
+{##}
+{#    <div class="top-area">#}
+{#        <ul class="main-menu">#}
+{#            <li><a href="{% url 'social:home' %}" title="">خانه </a></li>#}
+{#            <li><a href="#" title="">تایم لاین</a></li>#}
+{#            <li><a href="#" title="">تنظیمات حساب</a></li>#}
+{#        </ul>#}
+{##}
+{#        <ul class="setting-area">#}
+{#            <li class="search-wrapper">#}
+{#                <a href="#" title="جستجو" class="search-btn" data-ripple=""><i class="ti-search"></i></a>#}
+{#                <div class="searched">#}
+{#                    <form method="GET" action="" class="form-search">#}
+{#                        <input type="text" name="search" placeholder="پیدا کردن دوست..." value="{{ request.GET.search|default:'' }}">#}
+{#                        <button type="submit" data-ripple=""><i class="ti-search"></i></button>#}
+{#                    </form>#}
+{#                </div>#}
+{#            </li>#}
+{#        </ul>#}
+{##}
+{#        <span class="ti-menu main-menu-toggle" data-ripple=""></span>#}
+{#    </div>#}
+{#</div>#}

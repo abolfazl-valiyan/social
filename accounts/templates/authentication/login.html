@@ -1,0 +1,64 @@
+{#{% extends "parent/base_account.html" %}#}
+{#{% block title %}login{% endblock %}#}
+{#{% block content %}#}
+{#    <h1>ورود</h1>#}
+{#    <p>لطفا اطلاعات خود را وارد کنید</p>#}
+{#    <form method="post">#}
+{#        {% csrf_token %}#}
+{#        {{ form.as_p }}#}
+{#        <input type="submit" value="ثبت">#}
+{#        <input type="hidden" name="next" value="{{ next }}">#}
+{#        <p><a href="{% url 'accounts:password_reset' %}">ایا رمز خود را فراموش کردید</a></p>#}
+{#    </form>#}
+{#{% endblock %}#}
+{% extends "parent/base_account.html" %}
+{% load static %}
+{% block content %}
+
+
+    <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+        <div class="login-reg-bg">
+            <!-- فرم ورود -->
+            <div class="log-reg-area sign">
+                <h2 class="log-title">ورود</h2>
+                <p>هنوز از وینکو استفاده نکردی؟ <a href="#">در این تور شرکت کن</a> یا <a href="#">الان عضو
+                    بشو</a></p>
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <input type="text" name="username" required
+                               value="{{ request.POST.username|default_if_none:'' }}"/>
+                        <label class="control-label"> نام کاربری,شماره همراه,ایمیل </label>
+                        <i class="mtrl-select"></i>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" name="password" required/>
+                        <label class="control-label">رمز عبور</label>
+                        <i class="mtrl-select"></i>
+                    </div>
+
+                    <a href="{% url 'accounts:password_reset' %}" class="forgot-pwd">رمزت رو فراموش کردی؟</a>
+                    <div class="submit-btns">
+                        <button class="mtr-btn signin" type="submit"><span>ورود</span></button>
+                        <button class="mtr-btn signup"  type="button"><a href="{% url "accounts:register" %}"><span> ثبت نام </span></a></button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- فرم ثبت نام -->
+
+
+
+            </div>
+        </div>
+
+
+{% endblock %}

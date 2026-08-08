@@ -1,0 +1,50 @@
+{% extends "parent/base.html" %}
+{% block title %}Posts{% endblock %}
+{% block content %}
+
+    {% if tag %}
+        <h2>Posts tagged with "{{ tag.name }}"</h2>
+    {% else %}
+        <h2>All Posts</h2>
+    {% endif %}
+    <div id="post-list">
+        {% for i in posts %}
+            <div class="post">
+                <a href="{{ i.get_absolute_url }}">{{ i.Description|truncatewords:20|linebreaks }}</a>
+                <p>Published at {{ i.created }} by {{ i.auther }}</p>
+                <p>Tags:
+                    {% for tag in i.tags.all %}
+                        <a href="{% url 'social:posts_by_tag' tag.slug %}">{{ tag.name }}</a>
+                        <img class="img" src="{{ i.images.first.image_file.url }}" alt="{{ post.images.first.title }}">
+                        {% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                </p>
+            </div>
+            <hr>
+        {% empty %}
+            <p>No posts available.</p>
+        {% endfor %}
+    </div>
+    <button id="load-more">بارگذاری بیشتر</button>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"
+            integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g=="
+            crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script>
+        $(document).ready(function () {
+            let page = 2;
+            $('#load-more').click(function () {
+                $.ajax({
+                    type: 'GET',
+                    url: "{% if tag %}{% url 'social:posts_by_tag' tag.slug %}{% else %}{% url 'social:posts' %}{% endif %}" + "?page=" + page,
+                    dataType: 'html',
+                    success: function (data) {
+                        $('#post-list').append(data);
+                        page += 1;
+                    }
+                })
+            })
+
+        })
+    </script>
+
+{% endblock %}

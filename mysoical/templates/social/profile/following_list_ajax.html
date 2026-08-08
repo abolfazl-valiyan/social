@@ -1,0 +1,30 @@
+{% load static %}
+{% for f in following %}
+    {% with user=f.user_to %} {# دقت کنید اینجا user_to است #}
+        <li>
+            <div class="nearly-pepls">
+                <figure>
+                    <a href="{% url 'social:profile' user.username %}" title="">
+                        {% if user.photo %}
+                            <img src="{{ user.photo.url }}" alt=""
+                                 style="width: 60px; height: 60px; object-fit: cover; border-radius: 50%;">
+                        {% else %}
+                            <img src="{% static 'images/images.png' %}" alt=""
+                                 style="width: 60px; height: 60px; border-radius: 50%;">
+                        {% endif %}
+                    </a>
+                </figure>
+                <div class="pepl-info">
+                    <h4><a href="{% url 'social:profile' user.username %}"
+                           title="">{{ user.get_full_name|default:user.username }}</a></h4>
+                    <span>{{ user.job|default:"بدون شغل"|truncatechars:25 }}</span>
+
+                    {% if request.user != user %}
+                        <a href="{% url 'social:profile' user.username %}" title="" class="add-butn" data-ripple="">مشاهده
+                            پروفایل</a>
+                    {% endif %}
+                </div>
+            </div>
+        </li>
+    {% endwith %}
+{% endfor %}
